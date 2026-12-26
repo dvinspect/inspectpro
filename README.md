@@ -25,6 +25,14 @@
 
 ---
 
+## 🆕 Update 5 (December 2026): bookings straight to the home server
+
+- **Booking page** ([booking.html](https://dvpropertyinspections-blip.github.io/inspectpro/booking.html)): new design in five short steps. Services, prices, contract and open times come live from InspectPro on the home server, so they are always the current ones. A finished booking goes straight back to that server. FormSubmit, ntfy and booking codes are no longer used for bookings.
+- **Everything arrives**: all services and extras, all details of the client, the price they saw and their signature are on the inspection page (*Online booking*), with *New online bookings* on the dashboard. The server e-mails the same, with the signed agreement as a PDF.
+- **Several contracts**: a contract that is linked to a service (Settings → Contracts → *Use this contract for*) is signed together with the general one. Field names from Spectora contracts are filled in.
+- **Connect straight to the home server** (Settings → Sync devices). GitHub is then only its backup.
+- **Less data**: checking for changes no longer downloads everything each time.
+
 ## 🆕 Update 4 (December 2026): Spectora data, route planner, automatic reminders, live reports, faster reporting
 
 - **Import from Spectora** (Settings → Import from Spectora): clients, agents and past inspections. Safe to run twice — nothing is duplicated, and imported past jobs never trigger messages.
@@ -47,7 +55,6 @@
 | **Invoice / receipt to the client after payment** | Payment → *Record payment*; Stripe | After a payment is recorded (or a Stripe payment comes in) InspectPro offers to e-mail the PDF receipt. Stripe payment links also make Stripe e-mail its own invoice. New *Payment Receipt* e-mail template and *Payment receipt* automation. |
 | **Camera or upload** | Report writer, property photo | Every photo box has **Camera** and **Upload** (phone gallery / computer files, several at once). On Windows you can drag photos onto the boxes. |
 | **Cover (front page) photo** | Report writer → *Cover photo*; report page; inspection → Property | Take, upload or pick any report photo for the front page. |
-| **Booking page fixed** | Website booking page | Requests are now e-mailed to you automatically (free FormSubmit service — click **Activate** in the first e-mail it sends you). Square feet and year built are required. If sending ever fails, the client gets e-mail / Gmail / copy buttons. |
 | **AI comment suggestions** | Report writer → *✨ Suggest comment*, or type in the comment filter | Writes new comments in the same style as your template. Add a Claude API key in *Settings → AI assistant*; without one you get an offline draft. |
 | **Client portal** | Report page → *Client portal*; Settings → Client portal | A private, encrypted web page per report: full report with photos and videos, summary, **repair-request builder** (repair / replace / credit, notes, print or e-mail to the agent) and the invoice with pay buttons. |
 | **Photos, video and links on comments** | Report writer (under each comment); Templates → edit comment | Add videos and web links to a comment. Template comments can carry photos, video and links that are copied in each time the comment is used. |

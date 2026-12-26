@@ -51,8 +51,13 @@ const go = (page, h) => page.evaluate(h => { location.hash = '#/' + h; render();
   await d.evaluate(() => { UI.atab = 'outbox'; }); await go(d, 'automations'); await shot(d, 'desktop-automations');
   await d.evaluate(() => { UI.atab = 'rules'; }); await go(d, 'automations'); await shot(d, 'desktop-automation-rules');
   for (const [t, n] of [['agreements', 'desktop-contract-editor'], ['payments', 'desktop-stripe-settings'], ['website', 'desktop-website-booking'], ['services', 'desktop-services-fees']]) { await d.evaluate(t => { UI.stab = t; }, t); await go(d, 'settings'); await shot(d, n); }
-  const booking = await d.evaluate(() => bookingPage());
-  const b = await browser.newPage({ viewport: { width: 1100, height: 1300 } }); await b.setContent(booking); await b.fill('[name=sqft]', '2300'); await b.waitForTimeout(200);
+  /* the booking page asks the home server for services and open times: here it gets made-up ones */
+  const b = await browser.newPage({ viewport: { width: 1180, height: 860 } }), day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const info = { company: { name: 'DV Property Inspections', phone: '780-555-0100', email: 'info@example.com', inspector: 'Sample', license: '', licence2: '', terms: '' }, tax: { name: 'GST', rate: 5 }, referral: ['Google'], gap: 3, today: day(0), days: Object.fromEntries([1, 2, 4, 5, 6, 8].map(n => [day(n), { open: ['09:00', '13:00'], left: 2 }])),
+    services: await d.evaluate(() => DB.services.map(s => ({ id: s.id, name: s.name, description: s.description || '', base: +s.base, hours: +s.hours || 0, modifiers: (s.modifiers || []).map(m => ({ min: +m.min, max: +m.max, fee: +m.fee })), addons: (s.addons || []).map(a => ({ id: a.id, name: a.name, fee: +a.fee })) }))), agreements: [] };
+  await b.route('**/book/info', r => r.fulfill({ json: info, headers: { 'Access-Control-Allow-Origin': '*' } }));
+  const web = require('http').createServer((q, s) => { const f = path.join(__dirname, path.basename(q.url.split('?')[0])); fs.readFile(f, (e, x) => { s.writeHead(e ? 404 : 200, { 'Content-Type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' }[path.extname(f)] || 'text/plain' }); s.end(x); }); }).listen(0);
+  await b.goto(`http://127.0.0.1:${web.address().port}/booking.html`); await b.waitForSelector('#book:not([hidden])'); for (const [k, v] of Object.entries({ address: '125 Signal Road', city: 'Fort McMurray', postal: 'T9H 1A1', sqft: '2300', yearBuilt: '1998' })) await b.fill('#' + k, v); await b.click('#next'); await b.click('.svc input'); await b.waitForTimeout(300); web.close();
   await b.screenshot({ path: path.join(out, 'booking-page.png') }); console.log('saved booking-page');
   /* ---------------- mobile ---------------- */
   const ctx = await browser.newContext({ ...devices['Pixel 7'] });
