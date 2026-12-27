@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://dvpropertyinspections-blip.github.io/inspectpro/booking-logo.png">
 <meta name="theme-color" content="#13315c">
 <link rel="icon" href="booking-logo.png">
-<link rel="stylesheet" href="booking.css?v=2">
+<link rel="stylesheet" href="booking.css?v=3">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -43,7 +43,7 @@
       </section>
 
       <section class="panel step" data-step="services" aria-labelledby="h-services" hidden>
-        <h2 id="h-services" tabindex="-1">Services</h2><p class="lead">Choose everything you need. The price updates as you choose.</p>
+        <h2 id="h-services" tabindex="-1">Services</h2><p class="lead">The price updates as you choose.</p>
         <div id="svcs" class="svcs" role="group" aria-labelledby="h-services"></div>
         <div class="fld code"><label for="discount">Discount code <span class="opt">optional</span></label><div class="join"><input id="discount" name="discount" maxlength="30" autocomplete="off" autocapitalize="characters"><button type="button" class="btn plain" id="apply">Apply</button></div><p class="hint" id="code-say" role="status"></p></div>
       </section>
@@ -77,6 +77,8 @@
         <div id="paper">
           <div class="ag-bar"><strong id="ag-name"></strong><button type="button" class="link" id="ag-big">Make it bigger</button></div>
           <div id="ag" class="ag" tabindex="0" role="region" aria-labelledby="ag-name"></div>
+          <div class="fld" id="asks"><span class="lab">Questions from the agreement</span><p class="hint">Your answers are filled in above. If you say yes, we will talk about it with you before the inspection.</p><div id="choices"></div></div>
+          <div class="fld ini" id="ini"><label for="initials">Your initials</label><input id="initials" name="initials" maxlength="8" autocomplete="off" autocapitalize="characters" aria-describedby="ini-h"><p class="hint" id="ini-h">They are placed next to every clause that asks for them.</p></div>
           <div class="fld"><label class="check"><input type="checkbox" name="agree" id="agree"><span>I have read and agree to this inspection agreement</span></label></div>
           <div class="fld"><label for="signName">Your full name</label><input id="signName" name="signName" maxlength="100" autocomplete="name"></div>
           <div class="fld"><span class="lab" id="sig-l">Your signature</span><div class="pad" id="pad"><canvas id="signature" aria-labelledby="sig-l" role="img"></canvas><span class="pad-x" aria-hidden="true">Sign here</span></div>
@@ -92,6 +94,6 @@
   <div id="done" class="panel done" hidden></div>
 </main>
 <footer class="foot"><div class="wrap"><p><b>DV Property Inspections</b>, a division of DV Facility Ltd. Insured, bonded, WCB.</p><p><a href="tel:+17808802142">780-880-2142</a> <a href="mailto:inspections@dvfacility.com">inspections@dvfacility.com</a></p></div></footer>
-<script src="booking.js?v=2"></script>
+<script src="booking.js?v=3"></script>
 </body>
 </html>

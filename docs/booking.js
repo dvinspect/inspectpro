@@ -12,11 +12,11 @@
   const cents = n => Math.floor(n * 100 + 0.5) / 100;
   const parse = d => { const [y, m, x] = d.split('-').map(Number); return new Date(y, m - 1, x); };
   const longDay = d => parse(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  const clock = t => { const h = +t.slice(0, 2); return `${(h + 11) % 12 + 1}:${t.slice(3)} ${h < 12 ? 'AM' : 'PM'}`; };
+  const clock = t => { const h = +t.slice(0, 2); return `${(h + 11) % 12 + 1}:${t.slice(3)}\u00a0${h < 12 ? 'AM' : 'PM'}`; }; /* never split over two lines */
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   let I = null, at = 0, reached = 0, code = null, view = null, busy = false, sent = false;
-  const pick = { services: {}, date: '', time: '' }, KEY = 'dv-booking';
+  const pick = { services: {}, date: '', time: '' }, KEY = 'dv-booking'; let said = [];
   const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
   let bid = newId();
 
@@ -96,7 +96,7 @@
       yearBuilt: () => !(/^\d{4}$/.test(val('yearBuilt')) && num('yearBuilt') >= 1800 && num('yearBuilt') <= new Date().getFullYear() + 1) && 'Please enter a year, for example 1995.' },
     you: { first: () => val('first').length < 2 && 'Please enter your first name.', last: () => val('last').length < 2 && 'Please enter your last name.', email: () => !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(val('email')) && 'Please check your e-mail address.',
       phone: () => { const n = val('phone').replace(/\D/g, '').length; return !(n >= 10 && n <= 15) && 'Please enter the number with the area code.'; } },
-    sign: { agree: () => paper() && !f.agree.checked && 'Please tick this box after reading the agreement.', signName: () => paper() && val('signName').length < 3 && 'Please type your full name.', signature: () => paper() && !inked() && (lines.length ? 'Please sign with your full signature.' : 'Please sign in the box.') }
+    sign: { choices: () => paper() && asks().length && said.some(x => x === null) && 'Please answer Yes or No to every question.', initials: () => paper() && initials() && !/^\p{L}[^\d_]{0,7}$/u.test(val('initials')) && 'Please enter your initials.', agree: () => paper() && !f.agree.checked && 'Please tick this box after reading the agreement.', signName: () => paper() && val('signName').length < 3 && 'Please type your full name.', signature: () => paper() && !inked() && (lines.length ? 'Please sign with your full signature.' : 'Please sign in the box.') }
   };
   const num = k => Number(val(k).replace(/[ ,]/g, ''));
   function check(n) {
@@ -104,7 +104,7 @@
     if (id === 'services') { if (Object.keys(pick.services).length) return true; oops('Please choose at least one service.'); return false; }
     if (id === 'date') { if (pick.date && pick.time) return true; oops(pick.date ? 'Please choose a start time.' : 'Please choose a day and a start time.'); return false; }
     let first = null; for (const [k, rule] of Object.entries(RULES[id])) { const t = rule() || ''; mark(k, t); if (t && !first) first = k; }
-    if (first) { const x = $(first); x.scrollIntoView({ block: 'center' }); if (first !== 'signature') x.focus({ preventScroll: true }); return false; } return true;
+    if (first) { const x = $(first); x.scrollIntoView({ block: 'center' }); if (first === 'choices') { const q = said.findIndex(v => v === null); $(`q${q}-Yes`).focus({ preventScroll: true }); } else if (first !== 'signature') x.focus({ preventScroll: true }); return false; } return true;
   }
   function oops(t) { $('oops').hidden = !t; $('oops').textContent = t; if (t) $('oops').scrollIntoView({ block: 'nearest' }); }
 
@@ -112,9 +112,11 @@
   const range = s => { const q = num('sqft') || 0; return q && s.modifiers.find(m => q >= m.min && q < m.max); };
   function drawServices() {
     const keep = document.activeElement && document.activeElement.id;
-    $('svcs').replaceChildren(...I.services.map(s => {
-      const on = !!pick.services[s.id], box = el('input'); box.type = 'checkbox'; box.id = 's-' + s.id; box.checked = on;
-      box.addEventListener('change', () => { if (box.checked) pick.services[s.id] = []; else delete pick.services[s.id]; oops(''); drawServices(); summary(); remember(); });
+    const homes = I.services.filter(s => s.home), one = homes.length > 1, group = (title, text, list) => { const g = el('div', 'grp', el('h3', '', title), el('p', 'hint', text), ...list.map(row)); g.setAttribute('role', 'group'); g.setAttribute('aria-label', title); return g; };
+    const row = s => {
+      const on = !!pick.services[s.id], box = el('input'), only = one && s.home; box.type = only ? 'radio' : 'checkbox'; if (only) box.name = 'home-type'; box.id = 's-' + s.id; box.checked = on;
+      const set = yes => { if (yes && only) homes.forEach(x => { if (x.id !== s.id) delete pick.services[x.id]; }); if (yes) pick.services[s.id] = pick.services[s.id] || []; else delete pick.services[s.id]; oops(''); drawServices(); summary(); remember(); };
+      if (only) box.addEventListener('click', () => set(!on)); else box.addEventListener('change', () => set(box.checked)); /* a second click takes a home type away again */
       const m = range(s), price = s.base + (m ? m.fee : 0), more = !m && s.modifiers.some(x => x.fee);
       const pr = el('span', 'pr'); if (more) pr.append(el('small', '', 'from ')); pr.append(money(price));
       const lab = el('label', '', box, el('b', '', s.name), pr); if (s.description) lab.append(el('span', 'de', s.description));
@@ -125,7 +127,8 @@
         return el('label', 'add', c, el('span', '', a.name), el('span', '', a.fee ? '+ ' + money(a.fee) : 'Price on request'));
       })));
       return d;
-    }));
+    };
+    $('svcs').replaceChildren(...(one ? [group('Home inspection: choose your type of home', 'These are the same inspection for different homes, so you only need one. Click it again to take it away.', homes), ...(homes.length < I.services.length ? [group('Other services', 'Choose any you need, with or without a home inspection.', I.services.filter(s => !s.home))] : [])] : I.services.map(row)));
     if (keep && $(keep)) $(keep).focus({ preventScroll: true });
   }
   function price(only) {
@@ -170,7 +173,8 @@
       const b = el('button', '', String(d)); b.type = 'button'; b.id = 'd-' + key; b.setAttribute('aria-pressed', String(pick.date === key)); b.setAttribute('aria-label', `${longDay(key)}, open at ${o.open.map(clock).join(' and ')}`);
       b.addEventListener('click', () => { pick.date = key; pick.time = o.open.length === 1 ? o.open[0] : o.open.includes(pick.time) ? pick.time : ''; oops(''); drawCalendar(); summary(); remember(); $('d-' + key).focus({ preventScroll: true }); $('times').scrollIntoView({ block: 'nearest' }); }); grid.append(b);
     }
-    box.append(el('div', 'cal-h', move('pv', '‹', 'Previous month', view <= first), title, move('nx', '›', 'Next month', view >= last)), grid); $('cal').replaceChildren(box);
+    const more = el('p', 'hint', `You can book online until ${longDay(I.until || all[all.length - 1])}. For a later date, or if no time suits you, please `), call = el('a', '', 'call us'); call.href = $('call').href; more.append(call, '.');
+    box.append(el('div', 'cal-h', move('pv', '‹', 'Previous month', view <= first), title, move('nx', '›', 'Next month', view >= last)), grid, more); $('cal').replaceChildren(box);
     if (pick.date) $('times').replaceChildren(el('p', '', `Start time on ${longDay(pick.date)}`), el('div', '', ...I.days[pick.date].open.map(t => { const b = el('button', '', clock(t)); b.type = 'button'; b.setAttribute('aria-pressed', String(pick.time === t)); b.addEventListener('click', () => { pick.time = t; oops(''); drawCalendar(); summary(); remember(); }); return b; })));
   }
 
@@ -183,16 +187,25 @@
   function fee(a, p) { const part = a.services.length ? price(a.services).sub : p.sub; return p.sub ? cents(part * (p.sub - p.disc) / p.sub) : 0; }
   const fullName = () => `${val('first')} ${val('last')}`.trim(), postal = () => { const p = val('postal').toUpperCase().replace(/\s/g, ''); return p.length === 6 ? p.slice(0, 3) + ' ' + p.slice(3) : p; };
   const place = () => [val('address'), val('city'), val('province'), postal()].filter(Boolean).join(', ');
+  const asks = () => papers().flatMap(a => a.ask || []), initials = () => papers().some(a => a.initials);
+  function drawQuestions() {
+    const Q = asks(), key = Q.map(q => q[1]).join('|'); if (said.key !== key) { said = Q.map(() => null); said.key = key; }
+    $('asks').hidden = !Q.length; $('ini').hidden = !initials();
+    $('choices').replaceChildren(...Q.map(([n, q], k) => { const name = 'q' + k, g = el('fieldset', 'ask', el('legend', '', q, n ? el('small', '', ` Clause ${n}`) : '')), opts = el('div', 'yn');
+      [[true, 'Yes'], [false, 'No']].forEach(([v, t]) => { const r = el('input'); r.type = 'radio'; r.name = name; r.id = `${name}-${t}`; r.checked = said[k] === v; r.addEventListener('change', () => { said[k] = v; if (said.every(x => x !== null)) mark('choices', ''); drawText(); }); opts.append(el('label', '', r, el('span', '', t))); }); g.append(opts); return g; }));
+  }
   function drawAgreement() {
     const L = papers(), p = price(), c = I.company; $('paper').hidden = $('ag-lead').hidden = !L.length; $('ag-lead').textContent = L.length > 1 ? `Please read the ${L.length} agreements for your services, then sign once for all of them.` : 'Please read the agreement, then sign below.';
     const rows = [['Home', place() + (val('unit') ? ` (unit ${val('unit')})` : ''), 0], ['Services', Object.keys(pick.services).map(id => { const s = I.services.find(x => x.id === id); return [s.name, ...pick.services[id].map(x => s.addons.find(y => y.id === x).name)].join(' + '); }).join(', '), 1], ['When', `${longDay(pick.date)} at ${clock(pick.time)}`, 2], ['Name', `${fullName()}, ${val('phone')}, ${val('email')}`, 3], ['Total', `${money(p.total)} with ${I.tax.name}`, 1]];
     $('review').replaceChildren(...rows.map(([k, v, n]) => { const b = el('button', 'link', 'Change'); b.type = 'button'; b.setAttribute('aria-label', 'Change ' + k.toLowerCase()); b.addEventListener('click', () => show(n)); return el('div', '', el('span', '', k), el('b', '', v), b); }));
     if (!L.length) return;
     const v = { company: c.name, company_phone: c.phone, company_email: c.email, inspector: c.inspector, address: place(), date: longDay(pick.date), time: clock(pick.time), client_name: fullName(), client_first: val('first'), client_address: val('clientAddress'), client_email: val('email'), client_phone: val('phone'), total: money(p.total), due: money(p.total), subtotal: money(cents(p.sub - p.disc)), tax: money(p.tax), tax_name: I.tax.name, today: longDay(I.today), inspector_licence: c.license, company_licence: c.licence2, report_due: 'within 24 hours of the inspection', payment_terms: c.terms, services: I.services.filter(s => pick.services[s.id]).map(s => s.name).join(', ') };
-    $('ag-name').textContent = L.map(a => a.name).join(' and '); const y = $('ag').scrollTop;
-    $('ag').innerHTML = L.map(a => a.html.replace(/ style="text-align:center"/g, ' class="mid"').replace(/(\$?)\{\{(\w+)\}\}/g, (m, s, k) => { k = k.toLowerCase(); const t = String((/^service_\d+$/.test(k) ? money(fee(a, p)) : v[ALIAS[k] || k]) || ''); return (s && t[0] === '$' ? '' : s) + esc(t); })).join('<hr>'); $('ag').scrollTop = y; /* the server only sends plain formatting, and every value is escaped */
+    $('ag-name').textContent = L.map(a => a.name).join(' and '); drawQuestions(); drawText = () => { const y = $('ag').scrollTop; let k = 0; const ini = val('initials').toUpperCase();
+    $('ag').innerHTML = L.map(a => a.html.replace(/ style="text-align:center"/g, ' class="mid"').replace(/(\$?)\{\{(\w+)\}\}/g, (m, s, k) => { k = k.toLowerCase(); const t = String((/^service_\d+$/.test(k) ? money(fee(a, p)) : v[ALIAS[k] || k]) || ''); return (s && t[0] === '$' ? '' : s) + esc(t); })).join('<hr>').replace(/☐\s*Yes(\s*)☐\s*No/g, (m, gap) => { const a = said[k++]; return a == null ? m : `${a ? '☑' : '☐'} Yes${gap}${a ? '☐' : '☑'} No`; }).replace(/(Client(?:’|'|&#x27;)s Initials:\s*)_{3,}/gi, (m, t) => ini ? `${t}<b>${esc(ini)}</b>` : m); $('ag').scrollTop = y; }; drawText(); /* the server only sends plain formatting, and every value is escaped */
     if (!f.signName.value) f.signName.value = fullName(); requestAnimationFrame(fit);
   }
+
+  let drawText = () => { }; f.initials.addEventListener('input', () => drawText());
 
   /* ---------- signature ---------- */
   const cv = $('signature'), cx = cv.getContext('2d'); let lines = [], now = null, W = 0, H = 0;
@@ -217,14 +230,14 @@
   function working(on) { busy = on; $('next').disabled = $('back').disabled = on; $('next').replaceChildren(...(on ? [el('span', 'spin'), 'Sending…'] : ['Book inspection'])); drawSteps(); }
   async function send() {
     const L = papers(); clearTimeout(draftT);
-    const body = { ...contents(), ...(L.length ? { agree: f.agree.checked, agreement: L.map(a => a.id).join(), agreementV: L.map(a => a.v).join(), sign: { name: val('signName'), w: Math.round(W), h: Math.round(H), lines: lines.map(l => l.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])) } } : {}) };
+    const body = { ...contents(), ...(L.length ? { agree: f.agree.checked, agreement: L.map(a => a.id).join(), agreementV: L.map(a => a.v).join(), choices: asks().map(([n, q], k) => ({ q, yes: said[k] })), initials: val('initials').toUpperCase(), sign: { name: val('signName'), w: Math.round(W), h: Math.round(H), lines: lines.map(l => l.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])) } } : {}) };
     working(true); let r = await ask('submit', body, 30000); if (!r.status) { await wait(1500); r = await ask('submit', body, 30000); } /* the same booking number: it can never be booked twice */
     working(false);
     if (r.ok && r.j.ok) return finish(r.j);
     const j = r.j; if (j.info) { I = j.info; Object.keys(pick.services).forEach(id => { if (!I.services.some(s => s.id === id)) delete pick.services[id]; }); fixDate(); view = null; drawServices(); drawCalendar(); summary(); }
     if (j.error) {
       const to = j.taken ? 2 : STEPS.findIndex(([id]) => (RULES[id] && j.field in RULES[id]) || (id === 'services' && ['services', 'discount'].includes(j.field)) || (id === 'sign' && j.field === 'agreement'));
-      if (j.field === 'agreement') { f.agree.checked = false; wipe(); } if (to >= 0) { show(to); if (RULES[STEPS[to][0]] && $(j.field)) mark(j.field, j.error); } oops(j.error); return;
+      if (j.field === 'agreement') { f.agree.checked = false; said = []; wipe(); } if (to >= 0) { show(to); if (RULES[STEPS[to][0]] && $(j.field)) mark(j.field, j.error); } oops(j.error); return;
     }
     oops(`Your booking could not be sent. Please check your internet and press the button again, or call us at ${I.company.phone || '780-880-2142'}.`);
   }
@@ -232,11 +245,17 @@
     sent = true; try { sessionStorage.removeItem(KEY); } catch { }
     const mark_ = el('div', 'mark'); mark_.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
     const cal = el('button', 'btn plain', 'Add to my calendar'); cal.type = 'button'; cal.addEventListener('click', calendar);
+    const save = el('button', 'btn', 'Save my signed agreement (PDF)'), saveSay = el('span', 'hint'); save.type = 'button'; saveSay.setAttribute('role', 'status'); save.addEventListener('click', () => copy(save, saveSay));
     const h = el('h2', '', 'Your inspection is booked'); h.tabIndex = -1; const p = j.first ? `Thank you, ${j.first}. ` : 'Thank you. ';
-    $('done').replaceChildren(mark_, h, el('p', 'lead', p + 'We have your booking' + (j.signed ? ' and your signed agreement' : '') + '. We will contact you to confirm the details.'),
-      el('div', 'review', ...[['When', j.when || `${longDay(pick.date)} at ${clock(pick.time)}`], ['Home', j.address || place()], ['Services', (j.services || []).join(', ')], ['Total', j.total ? `${money(j.total)} with ${I.tax.name}` : ''], ['Agreement', j.signed ? `Signed by ${j.signed}` : ''], ['Booking number', j.order || '']].filter(x => x[1]).map(([k, v]) => el('div', '', el('span', '', k), el('b', '', v)))),
+    $('done').replaceChildren(mark_, h, el('p', 'lead', p + 'We have your booking' + (j.signed ? ' and your signed agreement' : '') + '.'), el('div', 'nextup', el('h3', '', 'What happens now'), el('ul', '', el('li', '', 'We will call or e-mail you to confirm the time.'), ...(j.signed ? [el('li', '', 'Please save your copy of the signed agreement with the button below. It is not sent by e-mail automatically.')] : []), el('li', '', `Need to change something? Call us at ${$('call').querySelector('span').textContent}.`))), ...(j.signed ? [el('p', 'row', save, saveSay)] : []),
+      el('div', 'review', ...[['When', (j.when || `${longDay(pick.date)} at ${clock(pick.time)}`).replace(/ (?=[AP]M\b)/, '\u00a0')], ['Home', j.address || place()], ['Services', (j.services || []).join(', ')], ['Total', j.total ? `${money(j.total)} with ${I.tax.name}` : ''], ['Agreement', j.signed ? `Signed by ${j.signed}` : ''], ['Booking number', j.order || '']].filter(x => x[1]).map(([k, v]) => el('div', '', el('span', '', k), el('b', '', v)))),
       el('p', 'row', cal, Object.assign(el('a', 'btn plain', 'Call us'), { href: $('call').href })));
     $('book').hidden = true; $('done').hidden = false; scrollTo({ top: 0 }); h.focus({ preventScroll: true });
+  }
+  async function copy(b, say_) {
+    b.disabled = true; say_.textContent = 'Making your copy…'; const r = await ask('copy', { bid }, 30000); b.disabled = false;
+    if (!r.ok || !r.j.pdf) { say_.textContent = r.j.error || 'That did not work. Please try again, or ask us for your copy.'; return; }
+    say_.textContent = 'Saved with your downloads.'; const a = el('a'); a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.j.pdf), c => c.charCodeAt(0))], { type: 'application/pdf' })); a.download = r.j.name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 20000);
   }
   function calendar() {
     const s = pick.date.replace(/-/g, '') + 'T' + pick.time.replace(':', '') + '00', hours = Math.max(1, I.services.filter(x => pick.services[x.id]).reduce((n, x) => n + (x.hours || 0), 0)), e = new Date(parse(pick.date).getTime() + (Number(pick.time.slice(0, 2)) + Number(pick.time.slice(3)) / 60 + hours) * 36e5);
