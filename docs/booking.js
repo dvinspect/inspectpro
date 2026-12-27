@@ -81,6 +81,29 @@
     } catch { }
   }
 
+  /* ---------- agent search: suggests names from agents.js; any other name can still be typed ---------- */
+  function agentSearch() {
+    const box = $('agentName'), list = $('agents'), plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); let hits = [], on = -1;
+    const close = () => { list.hidden = true; on = -1; box.setAttribute('aria-expanded', 'false'); box.removeAttribute('aria-activedescendant'); };
+    const light = n => { on = n; [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === n))); if (n < 0) return box.removeAttribute('aria-activedescendant'); box.setAttribute('aria-activedescendant', 'agent-' + n); list.children[n].scrollIntoView({ block: 'nearest' }); };
+    const choose = n => { box.value = hits[n]; close(); remember(); };
+    const look = () => {
+      const q = plain(box.value).split(/\s+/).filter(Boolean); close(); if (q.join('').length < 2) return;
+      hits = (window.DV_AGENTS || []).filter(a => { const w = plain(a).split(/[\s-]+/); return q.every(x => w.some(y => y.startsWith(x))); }).slice(0, 6);
+      if (!hits.length || (hits.length === 1 && plain(hits[0]) === plain(box.value))) return;
+      list.replaceChildren(...hits.map((a, n) => { const li = el('li', '', a); li.id = 'agent-' + n; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); li.addEventListener('pointerdown', e => e.preventDefault()); li.addEventListener('click', () => choose(n)); return li; }));
+      list.hidden = false; box.setAttribute('aria-expanded', 'true');
+    };
+    box.addEventListener('input', look); box.addEventListener('focus', look); box.addEventListener('blur', close);
+    box.addEventListener('keydown', e => {
+      if (list.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); light((on + (e.key === 'ArrowDown' ? 1 : on < 0 ? 0 : -1) + hits.length) % hits.length); }
+      else if (e.key === 'Enter' && on >= 0) { e.preventDefault(); e.stopPropagation(); choose(on); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    });
+  }
+  agentSearch();
+
   /* ---------- inside our own website (booking.html?on=website): the page there gives us our full height and does the scrolling ---------- */
   const inside = /[?&]on=website\b/.test(location.search), tell = m => { if (inside && parent !== window) parent.postMessage({ dvBooking: m }, '*'); };
   const see = (e, gap = 20) => tell({ y: Math.round(e.getBoundingClientRect().top + scrollY - gap) });

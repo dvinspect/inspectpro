@@ -13,8 +13,8 @@
 <meta name="theme-color" content="#13315c">
 <link rel="icon" href="booking-logo.png">
 <link rel="preconnect" href="https://dvfacility.tail6db2a3.ts.net:8443" crossorigin>
-<link rel="preload" href="booking.js?v=7" as="script">
-<link rel="stylesheet" href="booking.css?v=5">
+<link rel="preload" href="booking.js?v=8" as="script">
+<link rel="stylesheet" href="booking.css?v=6">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -64,7 +64,7 @@
           <div class="fld w6"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required maxlength="30" autocomplete="tel"></div>
           <div class="fld w12"><label for="clientAddress">Your current address <span class="opt">optional, printed on the agreement</span></label><input id="clientAddress" name="clientAddress" maxlength="200" autocomplete="street-address"></div>
           <div class="w12"><label class="check"><input type="checkbox" name="smsOk" id="smsOk"><span>Send me updates by text message</span></label></div>
-          <div class="fld w6"><label for="agentName">Your real estate agent <span class="opt">optional</span></label><input id="agentName" name="agentName" maxlength="80" autocomplete="off"></div>
+          <div class="fld w6 find"><label for="agentName">Your real estate agent <span class="opt">optional</span></label><input id="agentName" name="agentName" maxlength="80" autocomplete="off" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-controls="agents" aria-autocomplete="list"><ul id="agents" role="listbox" aria-label="Agents" hidden></ul></div>
           <div class="fld w6"><label for="agentContact">Agent's phone or e-mail <span class="opt">optional</span></label><input id="agentContact" name="agentContact" maxlength="120" autocomplete="off"></div>
           <div class="fld w12"><label for="referral">How did you hear about us? <span class="opt">optional</span></label><select id="referral" name="referral"><option value="">Choose</option></select></div>
           <div class="fld w12"><label for="notes">Notes and how to get in <span class="opt">optional</span></label><textarea id="notes" name="notes" rows="3" maxlength="2000" placeholder="Lockbox, pets, areas you are worried about"></textarea></div>
@@ -96,6 +96,7 @@
   <div id="done" class="panel done" hidden></div>
 </main>
 <footer class="foot"><div class="wrap"><p><b>DV Property Inspections</b>, a division of DV Facility Ltd. Insured, bonded, WCB.</p><p><a href="tel:+17808802142">780-880-2142</a> <a href="mailto:inspections@dvfacility.com">inspections@dvfacility.com</a></p></div></footer>
-<script src="booking.js?v=7"></script>
+<script src="agents.js?v=1" defer></script>
+<script src="booking.js?v=8"></script>
 </body>
 </html>
