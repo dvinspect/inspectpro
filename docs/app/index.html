@@ -6214,7 +6214,144 @@ publish = function (id, ...a) {
   modal('Choose a cover photo first', `<p>No cover photo was chosen for <b>${esc(i.address || 'this report')}</b>. ${coverPhotoId(i) ? 'The front page will show the first photo in the report, which may not be the house.' : 'The front page will have no picture.'}</p><p>Best choice: the front of the house.</p>`,
     [{ label: 'Publish anyway', fn: () => { setTimeout(() => _publishCov(id, ...a), 50); } }, { label: 'Choose cover photo', cls: 'primary', fn: () => { setTimeout(() => coverModal(id), 50); } }]);
 };
-</script><script id="home-server">
+</script><style id="look">
+/* The look of InspectPro (December 2026). Same blue and orange as before. Reports are not touched: they have their own styles. */
+:root{--bg:#f3f6fa;--card:#fff;--text:#1d2b3a;--muted:#5b6978;--line:#dde4ec;--soft:#f4f7fa;--r:10px;--tint:#e9f1f8;--okbg:#e7f3e8;--okfg:#2c6a30;--cta-bg:#fdefe5;--ctafg:#a8460c;--errbg:#fbe9e8;--errfg:#b3261e;--sh:0 1px 2px rgba(24,48,72,.06);--ink:var(--text);--fs:"Open Sans","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+[data-theme=dark]{--bg:#10151c;--card:#19212b;--text:#e6ebf1;--muted:#a3afbd;--line:#2c3744;--soft:#212b37;--brand:#4b8ac0;--brandDk:#3c76a8;--tint:#1f3346;--okbg:#1c3322;--okfg:#8fd19a;--cta-bg:#3d2716;--ctafg:#f5a56f;--errbg:#43201f;--errfg:#f5a19b;--sh:none}
+body{font-family:var(--fs);font-size:15px;line-height:1.5;letter-spacing:0;background:var(--bg)}
+button,input,select,textarea{font-family:var(--fs)}
+a{color:var(--link)}a:focus-visible,button:focus-visible,summary:focus-visible,.irow:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h5{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;color:var(--text)}
+.muted{color:var(--muted)}.sm{font-size:13.5px}
+
+/* buttons and fields */
+.btn{text-transform:none;letter-spacing:0;font:600 14px/1.2 var(--fs);border-radius:8px;padding:9px 14px;min-height:38px;border-color:#cbd5e0;color:var(--text)}[data-theme=dark] .btn{border-color:#3a4756}
+.btn:hover{background:var(--soft);border-color:#9fb3c6}.btn:active{transform:translateY(1px)}
+.btn.sm{font-size:13.5px;padding:6px 11px;min-height:32px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.primary:hover{background:var(--brandDk);border-color:var(--brandDk)}
+.btn.cta{background:var(--cta);border-color:var(--cta);color:#fff}.btn.cta:hover{background:#c95812;border-color:#c95812;filter:none}
+.btn.danger{color:var(--errfg);border-color:color-mix(in srgb,var(--errfg) 35%,var(--line))}.btn.danger:hover{background:var(--errbg)}
+.link{font:600 14px var(--fs);color:var(--link)}.link:hover{text-decoration:underline}.link.danger{color:var(--errfg)}
+.icon-btn{border-radius:8px}
+.in,.in.sm{border-radius:8px;border-color:#c6d0db;font-family:var(--fs)}[data-theme=dark] .in{border-color:#3a4756}.in:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.lbl{text-transform:none;letter-spacing:0;font:600 13.5px var(--fs);color:var(--text);margin:14px 0 6px}
+.chk input,.lib-c input,.task input,.rr input{accent-color:var(--brand)}
+.search-in,.search-wrap{border-radius:8px;border-color:#c6d0db}.search-in:focus-within,.search-wrap:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}.search-in input,.search-wrap input{font-family:var(--fs)}
+[data-theme=dark] .search-in,[data-theme=dark] .search-wrap{border-color:#3a4756}
+
+/* cards, lists, labels */
+.card{border-radius:var(--r);box-shadow:var(--sh);border-color:var(--line)}.card-h{padding:15px 18px 0;gap:12px;min-height:46px}.card-h h2,[data-theme=dark] .card-h h2{font-size:16.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text)}.card-b{padding:10px 18px 18px}
+.card.flush .card-b{padding:0}.stack{gap:16px;min-width:0}.stack>.card{margin-bottom:0}
+.count{background:var(--errbg);color:var(--errfg);font:700 13px var(--fs);border-radius:20px;padding:2px 9px}.badge{border-radius:20px;font:700 11.5px var(--fs)}
+.pill{text-transform:none;letter-spacing:0;font:600 12.5px var(--fs);border-radius:20px;padding:2px 10px;margin-left:0}
+.pill.unconfirmed,.pill.unconf{background:var(--cta-bg);color:var(--ctafg)}.pill.scheduled{background:var(--tint);color:var(--link)}.pill.progress{background:var(--cta-bg);color:var(--ctafg)}.pill.published{background:var(--okbg);color:var(--okfg)}.pill.draft{background:var(--soft);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}.pill.cancelled,.pill.deleted{background:var(--errbg);color:var(--errfg)}[data-theme=dark] .pill{filter:none!important}
+.ok-note{background:var(--okbg);color:var(--okfg);border-radius:8px;padding:10px 14px}.warn-note{background:var(--cta-bg);border-color:transparent;color:var(--ctafg);font-size:14px}
+.due{color:var(--errfg)}.paidt{color:var(--okfg)}
+.empty{padding:26px 10px}.empty.sm-e{padding:14px 0;text-align:left}.empty.sm-e p{margin:0}
+.irow,.card:not(.flush) .irow{border-left:0;padding:13px 0;gap:14px;align-items:center}.card.flush .irow{padding:13px 18px}.irow:hover{background:none}.irow:hover .irow-t span:first-child{color:var(--link);text-decoration:underline}.irow.st-cancelled{opacity:.7}
+.irow-date{width:54px;border-radius:9px;background:var(--tint);padding:5px 0 6px;line-height:1.2}.irow-date b{font-size:20px;color:var(--link)}.irow-date small{text-transform:none;font-size:12px}.irow-date.now{background:var(--brand)}.irow-date.now b,.irow-date.now small,[data-theme=dark] .irow-date.now b{color:#fff}
+.irow-t{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:15.5px;font-weight:700}.irow-t span:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;min-width:0}.irow-t .pill{flex:none}.irow-s{font-size:14px}.irow-r{font-size:15px;font-weight:700}.irow-r small{font-size:13px;font-weight:600}
+.lk-dots{display:inline-flex;gap:5px;margin-top:7px;vertical-align:middle}.lk-dots i,.lk-key i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #c3cedb;color:#8694a4;background:transparent;font-style:normal}[data-theme=dark] .lk-dots i{border-color:#46566a}
+.lk-dots i.ok,.lk-key i.ok{background:var(--green);border-color:var(--green);color:#fff}.lk-dots i.part,.lk-key i.part{background:var(--cta-bg);border-color:var(--cta);color:var(--ctafg)}.lk-dots i.late,.lk-key i.late{background:var(--errbg);border-color:var(--red);color:var(--errfg)}
+.lk-key{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin:0 4px 16px}.lk-key span{display:inline-flex;align-items:center;gap:7px}.lk-key i{width:14px;height:14px}
+.tbl{font-size:14.5px}.tbl th{text-transform:none;letter-spacing:0;font:600 13.5px var(--fs);color:var(--muted);background:var(--soft);padding:11px 16px}[data-theme=dark] .tbl th{color:var(--muted)}.tbl td{padding:12px 16px}.tbl tr:last-child td{border-bottom:0}.tbl tbody tr:hover{background:var(--soft)}
+.tbl tr[class^=st-] td:first-child{box-shadow:none}.lk-list td{vertical-align:middle}.lk-list td small{display:block;font-size:13.5px}.lk-list td small.due{color:var(--errfg)}.lk-list td small.paidt{color:var(--okfg)}.lk-list td a{color:var(--text)}.lk-list tr:hover td a{color:var(--link)}.lk-list .lk-dots{margin:0}.lk-list td .pill{margin-left:6px}.lk-list tr.st-cancelled{opacity:.65}.lk-list td:first-child{white-space:nowrap}.lk-lc{overflow:hidden}
+.chip{text-transform:none;letter-spacing:0;font:600 14px var(--fs);border-radius:20px;padding:7px 14px}.chip small{font-weight:600;color:var(--muted);margin-left:3px}.chip:hover{border-color:#9fb3c6}.chip.on{background:var(--brand);border-color:var(--brand)}.chip.on small{color:#fff}
+.seg{border-radius:8px;border-color:#c6d0db}.seg button{font:600 14px var(--fs)}.seg button.on{background:var(--brand)}
+.prog,.prog span{border-radius:20px}.prog{background:#e2e8ef}[data-theme=dark] .prog{background:#2f3b49}.prog span{background:var(--brand)}
+.fees{font-size:14.5px}.fees td{padding:7px 0;border-bottom:1px solid var(--line)}.fees .tot td{border-top:0;border-bottom:1px solid var(--line);font-size:16px}.fees tr:last-child td{border-bottom:0}.fees .due td{color:var(--errfg)}.lk-paid td{color:var(--okfg);font-weight:700}
+.dl{gap:8px 18px}.dl dt{font-size:14px}.dl dd{font-size:14.5px}
+.avatar{border-radius:50%;background:var(--tint);color:var(--link);font-size:14px}.tagc{border-radius:20px;padding:1px 9px}
+.person{display:flex;align-items:center;gap:12px;padding:11px 0}.person>div:nth-child(2){flex:1;min-width:0}.person small{text-transform:none;font-size:13px}.person a b{color:var(--text)}.person a:hover b{color:var(--link)}.person span{font-size:14px;overflow-wrap:anywhere}
+.log{max-height:300px}.log li{font-size:14px;padding:9px 0}.log li:first-child{border-top:0}
+.qrow,.task{padding:11px 0}.task b{font-weight:600}
+.alert{border-radius:8px;border-left-width:3px}.alert-chip{border-radius:20px}
+.kpis{gap:16px}.kpi,.kpi.k-indigo,.kpi.k-teal,.kpi.k-emerald,.kpi.k-rose{border-radius:var(--r);border-top:1px solid var(--line);padding:16px 18px;display:flex;align-items:center;gap:14px}.kpi i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--link)}.kpi small{text-transform:none;letter-spacing:0;font-size:14px}.kpi b{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums}.kpi.warn i{background:var(--errbg);color:var(--errfg)}.kpi.warn b{color:var(--errfg)!important}a.kpi:hover{border-color:#9fb3c6;filter:none}
+div.kpi{display:block}
+.modal{border-radius:12px}.modal-h{border-radius:12px 12px 0 0;background:var(--card);color:var(--text)}.modal-h h3{font-size:18px}.modal-h .icon-btn{color:var(--muted)}.modal-h .icon-btn:hover{background:var(--soft)}.modal-f{background:var(--soft);border-radius:0 0 12px 12px}.menu button{font:600 15px var(--fs);padding:13px 6px}.menu button:hover{background:var(--soft)}
+.toast{border-radius:10px;font:600 14.5px var(--fs)}
+.paysum>div,.stripe-box,.svc,.lib,.pick,.ph,.t-col,.t-com,.t-row,.t-col button.add,.mv button,.agree-doc,.rt-bar,.ag-list,.sms-list,.sms-conv,.prop-ph img,.prop-ph-empty,.dmap .tmap,.cal-ev,.mc,.mc-o{border-radius:8px}.paysum small{text-transform:none;font-size:13px}
+.svc{padding:6px 14px}.svc.on{border:1px solid var(--brand);background:var(--tint)}
+
+/* frame on a computer */
+.sp-top{border-bottom:0}.sp-top .wrap{height:68px;gap:14px}.sp-brand{font-size:19px}.sp-brand:hover span{color:var(--link)}.search-wrap{width:min(360px,32%)}
+.lk-user{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--link);font:700 14px var(--fs);cursor:pointer;padding:0;overflow:hidden}.lk-user img{width:100%;height:100%;object-fit:cover}.lk-user:hover{box-shadow:0 0 0 2px var(--brand)}
+.round-btn{background:var(--tint);color:var(--link)}.round-btn:hover{background:var(--brand);color:#fff}
+.lk-d .sp-nav{position:sticky;top:0;z-index:40}.sp-nav a{padding:13px 12px!important;font-size:14.5px;opacity:1;border-bottom:0;box-shadow:none;position:relative}.sp-nav a:hover{background:rgba(255,255,255,.12)}.sp-nav a.on{background:rgba(255,255,255,.16);font-weight:700}.sp-nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--cta)}
+.sp-band{background:none;color:var(--text)}.sp-band .wrap{min-height:0;padding-top:22px;padding-bottom:0}.sp-band h1{text-transform:none;letter-spacing:0;font-size:25px;font-weight:700;line-height:1.2}
+.sp-band .btn{background:var(--card);color:var(--text);border-color:#cbd5e0}[data-theme=dark] .sp-band .btn{border-color:#3a4756}.sp-band .btn:hover{background:var(--soft)}.sp-band .btn.cta{background:var(--cta);border-color:var(--cta);color:#fff}.sp-band .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.lk-date{color:var(--muted)}.content{padding-top:18px}
+.lk-2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.form-grid .card,.set-wrap .card{margin-bottom:16px}
+.stabs{border-radius:var(--r);padding:8px;top:62px;max-height:calc(100vh - 80px);overflow:auto}.stabs h4{font:600 13px var(--fs);color:var(--muted);margin:12px 10px 4px}.stabs h4:first-child{margin-top:6px}.stabs button{border:0;border-radius:7px;font:500 14.5px var(--fs);padding:8px 10px}.stabs button.on,[data-theme=dark] .stabs button.on{background:var(--tint);color:var(--link);font-weight:700;box-shadow:none}
+.set-wrap{grid-template-columns:220px minmax(0,1fr)}
+
+/* dashboard */
+.lk-hello h2{font-size:21px;margin:2px 0 0}.lk-hello p{margin:0 0 14px;color:var(--muted)}
+.lk-need{display:block;padding:11px 0;border-top:1px solid var(--line);color:inherit}.card-b>.lk-need:first-child{border-top:0}.lk-need b{color:var(--text)}.lk-need:hover b{color:var(--link);text-decoration:underline}.lk-need small{color:var(--muted);font-size:13.5px;margin-left:8px}.lk-need span{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.lk-need em{font:600 13px var(--fs);border-radius:20px;padding:2px 10px;background:var(--cta-bg);color:var(--ctafg)}.lk-need em.err{background:var(--errbg);color:var(--errfg)}
+.lk-good{display:flex;align-items:center;gap:8px;color:var(--okfg);font-weight:600;padding:6px 0}
+.leads-card{border:1px solid color-mix(in srgb,var(--cta) 45%,var(--line));border-left-width:1px;box-shadow:inset 0 3px 0 var(--cta),var(--sh)}.lead-row{display:flex;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.lead-row:first-child{border-top:0}
+.cal-h b{font-size:15px}.cal-w{text-transform:none;font:600 13px var(--fs)}.cal-g{gap:3px}.cal-d{border-radius:7px;background:none}.cal-d:hover{outline:0;background:var(--soft)}.cal-d.today,.cal-d.today:hover{background:var(--tint)}.cal-d .n{font-size:13.5px}.cal-d.today .n{color:var(--link)}.cal.big .cal-d{background:var(--soft)}.cal.big .cal-d.today{background:var(--tint);box-shadow:inset 0 0 0 2px var(--brand)}
+.lk-2 .cal:not(.big) .cal-d{min-height:40px;text-align:center}.dots{font-size:16px}
+.cal-ev,.cal-ev.unconfirmed,.cal-ev.progress,.cal-ev.published{border-left:0;padding:3px 7px;font-size:12.5px;font-weight:600;border-radius:6px;background:var(--tint);color:var(--link)}.cal-ev.unconfirmed,.cal-ev.progress{background:var(--cta-bg);color:var(--ctafg)}.cal-ev.published{background:var(--okbg);color:var(--okfg)}.cal-ev.cancelled{background:var(--errbg);color:var(--errfg)}
+
+.cal.big .cal-ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}.grid-cal{grid-template-columns:minmax(0,1fr) 380px}.lk-m .grid-cal{display:block}
+.card-b:has(>#ch1),.card-b:has(>#ch2){padding:0;margin:10px 18px 18px;overflow:hidden}
+
+/* one inspection */
+.lk-head{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 24px;padding:20px;margin-bottom:16px}
+.lk-photo{grid-row:1/3;border:0;padding:0;border-radius:9px;overflow:hidden;background:var(--tint);color:var(--link);cursor:pointer;min-height:158px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 14px var(--fs);position:relative}.lk-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lk-tags{display:flex;gap:6px;flex-wrap:wrap}.lk-tags:not(:empty){margin-bottom:6px}.lk-hm h2{font-size:25px;margin:0;letter-spacing:-.01em}.lk-hm p{margin:2px 0 0;font-size:15px}
+.lk-facts{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;padding:0}.lk-facts li{display:flex;align-items:center;gap:7px}.lk-facts .ic{color:var(--link)}
+.lk-head .actions{margin:16px 0 0;align-self:end}
+.lk-steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);margin:20px -20px -20px;border-top:1px solid var(--line)}.lk-steps button{display:flex;align-items:center;gap:11px;text-align:left;background:none;border:0;border-left:1px solid var(--line);padding:14px 16px;cursor:pointer;color:var(--text);min-width:0}.lk-steps button:first-child{border-left:0;border-radius:0 0 0 9px}.lk-steps button:last-child{border-radius:0 0 9px 0}.lk-steps button:hover{background:var(--soft)}
+.lk-steps i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #c3cedb;color:#7c8b9b}.lk-steps .ok i{background:var(--green);border-color:var(--green);color:#fff}.lk-steps .part i{background:var(--cta-bg);border-color:var(--cta);color:var(--ctafg)}.lk-steps .late i{background:var(--errbg);border-color:var(--red);color:var(--errfg)}
+.lk-steps span{min-width:0}.lk-steps b{display:block;font-size:14.5px;line-height:1.3}.lk-steps small{display:block;color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk-steps .late small{color:var(--errfg)}
+.lk-rep p{margin:8px 0 14px;color:var(--muted)}.lk-rep b{color:var(--text)}.lk-sev{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.lk-sev div{border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600;background:var(--tint);color:var(--link)}.lk-sev b{display:block;font-size:21px;line-height:1.2}.lk-sev .s3{background:var(--errbg);color:var(--errfg)}.lk-sev .s2{background:var(--cta-bg);color:var(--ctafg)}
+.lk-secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 24px}.lk-secs button{display:flex;align-items:center;gap:9px;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;font:500 14.5px var(--fs);color:var(--text);cursor:pointer;text-align:left}.lk-secs button::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #a9b7c6}.lk-secs .part::before{background:var(--cta);box-shadow:none}.lk-secs .done::before{background:var(--green);box-shadow:none}.lk-secs button:hover span{color:var(--link);text-decoration:underline}.lk-secs span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk-secs small{color:var(--muted);font-size:13px;white-space:nowrap}
+.lk-portal{margin:14px 0 0;display:flex;align-items:center;gap:6px}.lk-prop .prop-ph{margin:14px 0 0}.lk-prop .prop-ph>img,.lk-prop .prop-ph-empty{display:none}
+.hs-cols h5{font-size:14px;color:var(--muted);font-weight:600}.hs-q{grid-template-columns:1fr auto}.hs-q dd{text-align:right}.hs-q .yes{color:var(--ctafg);font-weight:700}.hs-sign img{border-radius:8px}
+
+/* writing a report */
+.r-top b{font-size:16px}.r-cols{border-radius:var(--r);grid-template-columns:240px 260px minmax(0,1fr);height:calc(100vh - 230px)}
+.r-secs button,.r-items button{font:600 14.5px/1.35 var(--fs);border-left:0;padding:11px 14px;position:relative}.r-secs button:hover,.r-items button:hover{background:var(--soft)}.r-secs button.on,.r-items button.on{background:var(--tint);border-left:0;box-shadow:inset 3px 0 var(--brand)}
+.r-secs button.on span,.r-items button.on span{color:var(--link)}.r-secs button.add,.r-items button.add{color:var(--link)!important}
+.r-secs button small,.r-items button small{font-size:13px}.r-secs .prog.sm{height:4px;margin-top:7px}.r-secs button.complete .prog span,.r-secs button.complete span::after{background:var(--green)}.r-secs button.complete span::after{background:none;color:var(--green)}
+.r-ed{padding:20px 24px}.ied-h{gap:10px 16px;flex-wrap:wrap}.ied-h h3{font-size:19px;margin:0;color:var(--text)}
+.lib{padding:14px 16px}.lib summary{font-weight:700;font-size:15.5px}.lib-g h4,.lib-g:nth-of-type(n) h4{text-transform:none;letter-spacing:0;font:700 14px var(--fs);color:var(--muted)}.lib-c{padding:9px 10px;font-size:15px;border-radius:7px}.lib-c.on{background:var(--tint)}
+.pick{border-left-width:4px;padding:12px}.fav{border-radius:20px}.ai-btn,.fav.ai{border-color:var(--brand);color:var(--link)}.ai-btn svg{color:var(--link)}[data-theme=dark] .fav.ai{color:#9cc6ea}.ai-hint{background:var(--tint);border:1px solid color-mix(in srgb,var(--brand) 40%,transparent)}
+.mc{border-left-width:1px}.mc h4{text-transform:none;letter-spacing:0;font:700 14.5px var(--fs);color:var(--text)}.mc-o{padding:7px 13px;font-size:14px}[data-theme=dark] .mc-o{border-color:#46566a}
+.t-col h4{text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)}.t-row.on{background:var(--tint);box-shadow:none;color:var(--link)}.t-row,.t-com{font-size:14.5px}
+.av-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 18px;margin-bottom:16px}
+.route-teaser{border-left-width:1px;border-radius:var(--r)}
+
+/* filled blue: darker at night, so white text stays easy to read */
+[data-theme=dark]{--fill:#2f6a99;--link:#7db4e0}:root:not([data-theme=dark]){--fill:var(--brand);--link:var(--brand)}
+.sp-nav,.appbar,.btn.primary,.sp-band .btn.primary,.chip.on,.seg button.on,.irow-date.now,.fab-mic,.mic-big{background:var(--fill)}.btn.primary,.chip.on{border-color:var(--fill)}[data-theme=dark] .seg button.on,[data-theme=dark] .chip.on{background:var(--fill);border-color:var(--fill)}[data-theme=dark] .sp-nav,[data-theme=dark] .appbar{background:#1f4a6c}
+[data-theme=dark] .leads-card{box-shadow:inset 0 3px 0 var(--cta)}
+
+/* phone */
+.lk-m body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.lk-m .btn{font-size:15px;min-height:46px;padding:11px 16px}.lk-m .btn.sm{font-size:14px;min-height:40px;padding:8px 13px}
+.lk-m .card,.lk-m .stack{margin-bottom:12px}.lk-m .stack{gap:12px}.lk-m .card-h{padding:14px 16px 0}.lk-m .card-b{padding:8px 16px 16px}.lk-m .card.flush .card-b{padding:0}.lk-m .card.flush .irow{padding:13px 14px}.lk-m .irow{gap:12px}.lk-m .irow-s,.lk-m .irow-t span:first-child{white-space:normal}.lk-m .irow-date{align-self:flex-start}
+.lk-m .kpis{gap:10px}.lk-m .kpi{padding:12px 12px;gap:10px}.lk-m .kpi i{width:36px;height:36px}.lk-m .kpi b{font-size:18px}.lk-m .kpi small{font-size:13.5px;line-height:1.25}.lk-m div.kpi{display:block}
+.lk-m .lk-2{display:block;margin:0}
+.lk-m .lead-row{flex-direction:column;align-items:stretch;gap:10px}.lk-m .lead-row .row{display:flex}.lk-m .lead-row .btn{flex:1}
+.lk-m .appbar h1{font-size:18px}.lk-m .tabbar button{font:600 12px var(--fs);padding:8px 0 7px;justify-content:flex-end}.lk-m .tabbar .tab-new svg{border-radius:12px;margin-top:-2px;height:32px;box-shadow:none}
+.lk-m .chips{margin-left:-12px;margin-right:-12px;padding:0 12px 2px}.lk-m .chip{padding:9px 15px;font-size:14.5px}
+.lk-m .lk-head{display:block;padding:0;overflow:hidden}.lk-m .lk-photo{width:100%;height:150px;min-height:0;border-radius:0}.lk-m .lk-photo:not(:has(img)){height:auto;flex-direction:row;padding:14px;gap:8px}.lk-m .lk-photo:not(:has(img)) .ic{width:22px;height:22px}.lk-m .lk-hm{padding:14px 16px 0}.lk-m .lk-hm h2{font-size:22px}.lk-m .lk-facts{gap:6px 16px}
+.lk-m .lk-head .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:14px 16px 16px}.lk-m .lk-head .actions .btn{flex-direction:column;gap:5px;font-size:13.5px;padding:9px 4px;min-height:60px;white-space:normal;text-align:center}.lk-m .lk-head .actions .btn.cta{grid-column:1/-1;flex-direction:row;font-size:16px;min-height:50px;gap:8px}
+.lk-m .lk-head .actions:has(.btn:nth-child(5):last-child){grid-template-columns:repeat(2,1fr)}.lk-m .lk-head .actions:has(.btn:nth-child(6):last-child){grid-template-columns:repeat(6,1fr)}.lk-m .lk-head .actions:has(.btn:nth-child(6):last-child) .btn:not(.cta){grid-column:span 2}.lk-m .lk-head .actions:has(.btn:nth-child(6):last-child) .btn:nth-child(n+5){grid-column:span 3}
+.lk-m .lk-steps{display:block;margin:0}.lk-m .lk-steps button{width:100%;border-left:0;border-top:1px solid var(--line);padding:11px 16px;border-radius:0}.lk-m .lk-steps button:first-child{border-top:0}.lk-m .lk-steps span{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px}.lk-m .lk-steps b{white-space:nowrap;font-size:15px}.lk-m .lk-steps small{font-size:14.5px}.lk-m .lk-steps i{width:32px;height:32px}
+.lk-m .lk-secs{display:block}.lk-m .lk-secs button{width:100%;padding:12px 2px;font-size:15px}.lk-m .lk-sev{gap:8px}.lk-m .lk-sev div{padding:9px 10px;font-size:13px}
+.lk-m .person{flex-wrap:wrap}.lk-m .r-top{padding:14px 16px}.lk-m .r-cols{height:auto}.lk-m .r-secs button,.lk-m .r-items button{font-size:16px;padding:14px 16px}
+.lk-m .ied{padding:14px 12px 24px}.lk-m .ied-h h3{font-size:17px;flex-basis:100%}.lk-m .fav-row{padding:12px 12px 0;margin:0}.lk-m .m-main.flush>.fav-row+*{margin-top:0}
+.lk-m .lk-more{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.lk-more a{display:flex;align-items:center;gap:14px;padding:13px 16px;border-top:1px solid var(--line);color:var(--text)}.lk-more a:first-child{border-top:0}.lk-more i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--link)}.lk-more span{flex:1;min-width:0}.lk-more b,.lk-more small{display:block}.lk-more small{color:var(--muted);font-size:14px}
+.lk-m .modal{border-radius:16px 16px 0 0}.lk-m .modal-h{border-radius:16px 16px 0 0}
+@media(max-width:1180px){.lk-d .sp-nav a{padding:13px 9px!important;font-size:14px}.lk-d .r-cols{grid-template-columns:200px 215px minmax(0,1fr)}.sp-brand span{display:none}}
+@media(max-width:980px){.lk-d .lk-2{grid-template-columns:1fr}.lk-d .lk-head{grid-template-columns:170px minmax(0,1fr)}.lk-d .lk-steps button{flex-direction:column;align-items:flex-start;gap:6px}.lk-new{font-size:0;gap:0}.lk-date{display:none}}
+@media(prefers-reduced-motion:no-preference){.btn,.irow-t span,.lk-steps button,.chip{transition:background .15s,border-color .15s,color .15s}}
+</style><script id="home-server">
 /* =====================================================================
    Home server (December 2026)
    - Online bookings go straight to the home server and arrive here complete: every service and
@@ -6238,11 +6375,10 @@ function hsBookingCard(i) {
       <h5>Services the client chose</h5><ul class="hs-svc">${svc}</ul>
       <table class="fees">${(b.lines || []).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${money(v)}</td></tr>`).join('')}${b.disc ? `<tr><td>Discount (${esc(b.code)})</td><td class="r">−${money(b.disc)}</td></tr>` : ''}<tr><td>${esc(b.taxName)} ${esc(b.taxRate)}%</td><td class="r">${money(b.tax)}</td></tr><tr class="tot"><td>Price shown to the client</td><td class="r">${money(b.total)}</td></tr></table></div>
     <div><h5>Client</h5><dl class="dl">${row('Name', esc([b.first, b.last].filter(Boolean).join(' ')))}${row('Phone', b.phone && tel(b.phone))}${row('E-mail', b.email && mail(b.email))}${row('Home address', esc(b.clientAddress))}${row('Text messages', b.smsOk ? 'Yes' : 'No')}${row('Asked for', b.date && `${fmtDate(b.date + 'T12:00')}, ${t12(b.time)}`)}${row('Agent', esc(b.agentName))}${row("Agent's contact", b.agentContact && (/@/.test(b.agentContact) ? mail(b.agentContact) : tel(b.agentContact)))}${row('Heard from', esc(b.referral))}${row('Notes', esc(b.notes).replace(/\n/g, '<br>'))}${row('Booked', fmtDT(b.at))}</dl></div>
-    ${signed ? `<div><h5>Signature</h5>${signed}</div>` : ''}</div>`, i.confirmed || i.cancelled ? '' : `<button class="btn cta sm" onclick="hsConfirm('${i.id}')">Confirm this booking</button>`, 'hs-card');
+    <div>${(b.choices || []).length ? `<h5>Questions in the agreement</h5><dl class="dl hs-q">${b.choices.map(c => `<dt>${esc(c.q)}</dt><dd class="${c.yes ? 'yes' : ''}">${c.yes ? 'Yes' : 'No'}</dd>`).join('')}${b.initials ? `<dt>Initials</dt><dd>${esc(b.initials)}</dd>` : ''}</dl>` : ''}
+    ${signed ? `<h5>Signature</h5>${signed}` : ''}</div></div>`, i.confirmed || i.cancelled ? '' : `<button class="btn cta sm" onclick="hsConfirm('${i.id}')">Confirm this booking</button>`, 'hs-card');
 }
 function hsConfirm(id) { const i = insp(id); if (!i || i.confirmed) return; i.confirmed = true; i.updated = new Date().toISOString(); logEv(i, 'Confirmed'); save(); toast('Booking confirmed'); render(); }
-const _vInspectionHs = vInspection;
-vInspection = function (r) { const h = _vInspectionHs(r), i = insp(r.id); try { return i ? h.replace('<div class="grid2">', m => hsBookingCard(i) + m) : h; } catch (e) { console.error(e); return h; } };
 
 /* ---------- contracts that came from Spectora use other field names: they are filled in too ---------- */
 const HS_ALIAS = { current_date: 'today', inspection_date: 'date', inspection_time: 'time', client_full_name: 'client_name', client_first_name: 'client_first', property_address: 'address', inspector_name: 'inspector', company_name: 'company', price: 'total', total_price: 'total', fee: 'total' };
@@ -6263,8 +6399,6 @@ function hsNewCard() {
   return card(`New online bookings (${L.length})`, L.map(i => { const c = contact(i.clients?.[0]), s = (i.services || []).map(x => service(x.serviceId)?.name).filter(Boolean).join(', ') || (i.booking?.services || []).map(x => x.name).join(', ');
     return `<div class="lead-row"><div><b>${fmtDT(i.datetime)}</b><div>${esc(fullAddr(i))}</div><div class="muted sm">${esc([cname(c), s, money(pricing(i).total)].filter(Boolean).join(' · '))}</div></div><div class="row gap wrap"><button class="btn sm primary" onclick="hsConfirm('${i.id}')">Confirm</button>${c?.phone ? `<a class="btn sm" href="tel:${esc(c.phone)}">Call</a>` : ''}<button class="btn sm" onclick="go('inspection/${i.id}')">Open</button></div></div>`; }).join(''), '', 'leads-card');
 }
-const _vDashboardHs = vDashboard;
-vDashboard = function (r) { const h = _vDashboardHs(r), t = hsNewCard(); if (!t) return h; return /<div class="kpis">/.test(h) ? h.replace('<div class="kpis">', () => t + '<div class="kpis">') : h.replace(/<main class="[^"]*">/, m => m + t); };
 
 /* ---------- talking straight to the home server ---------- */
 const _ghHs = gh;
@@ -6324,10 +6458,143 @@ websiteSettings = function () {
     <div class="row gap wrap"><button class="btn primary" onclick="previewBooking()">Open the booking page</button><button class="btn" onclick="navigator.clipboard?.writeText('${HS_BOOK}');toast('Link copied')">Copy the link</button><button class="btn" onclick="navigator.clipboard?.writeText(embedCode());toast('Code copied')">Copy the code for your own website</button></div>`) +
     card('What clients see now', `<h5>Services</h5><ul>${svc || '<li>No services yet</li>'}</ul><h5>Open times</h5><p>Up to ${esc(A.max)} inspections a day at ${A.slots.map(t12).join(' and ') || 'no times yet'}, up to ${esc(A.horizon)} days ahead.</p><div class="row gap wrap"><button class="btn" onclick="UI.stab='services';render()">Change services and prices</button><button class="btn" onclick="UI.stab='agreements';render()">Change the contract</button><button class="btn" onclick="availManager()">Change open times</button></div>`);
 };
+availBar = () => { const A = availCfg(); return `<div class="av-bar"><div><b>Online booking:</b> up to <b>${esc(A.max)}</b> inspection${A.max == 1 ? '' : 's'} a day, at ${A.slots.map(t12).join(' and ') || 'no times yet'}, up to ${esc(A.horizon)} days ahead. <span class="muted">The booking page shows changes at once.</span></div><button class="btn sm" onclick="availManager()">${ic('cal', 16)} Change open times</button></div>`; };
 const _notifySettingsHs = notifySettings;
 notifySettings = function () {
-  return card('Online bookings', '<p>New bookings arrive through your home server: in InspectPro, by e-mail, and as a notification on every phone or computer where you turned on notifications in <b>Work Orders</b>. If somebody stops half way, you see it on the dashboard and get an e-mail too.</p>')
+  return card('Online bookings', '<p>New bookings arrive through your home server: here in InspectPro and by e-mail. If somebody stops half way, you see it on the dashboard and get an e-mail too.</p>')
     + _notifySettingsHs().replace('<h2>Booking alerts</h2>', '<h2>Alerts for contracts signed through a link</h2>').replace(/<p class="ok-note">Booking alerts are ON\.[^<]*<\/p>/, '<p class="ok-note">These alerts are on.</p>').replace(/<label class="chk"><input type="checkbox"[^>]*DB\.notify\.emailOn[\s\S]*?<\/label>/, '');
 };
-(() => { const st = document.createElement('style'); st.textContent = `.row.wrap{max-width:none;padding-left:0;padding-right:0;margin-left:0;margin-right:0}[onclick="importBooking()"]{display:none!important}.lead-row>div:first-child{flex:1;min-width:0}.hs-card{margin-bottom:16px}.hs-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 28px}.hs-cols h5{margin:4px 0 8px}.hs-svc{margin:0 0 12px;padding-left:18px}.hs-svc li{margin-bottom:6px}.hs-sign img{display:block;width:100%;max-width:360px;background:#fff;border:1px solid var(--line);border-radius:6px;margin:10px 0}.hs-cols .dl dd{overflow-wrap:anywhere}`; document.head.appendChild(st); })();
+(() => { const st = document.createElement('style'); st.textContent = `.row.wrap{max-width:none;padding-left:0;padding-right:0;margin-left:0;margin-right:0}[onclick="importBooking()"]{display:none!important}.lead-row>div:first-child{flex:1;min-width:0}.hs-card{margin-bottom:16px}.hs-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px 28px}.hs-cols h5{margin:4px 0 8px}.hs-svc{margin:0 0 12px;padding-left:18px}.hs-svc li{margin-bottom:6px}.hs-sign img{display:block;width:100%;max-width:360px;background:#fff;border:1px solid var(--line);border-radius:6px;margin:10px 0}.hs-cols .dl dd{overflow-wrap:anywhere}`; document.head.appendChild(st); })();
+
+/* =====================================================================
+   The look (December 2026): five steps for every inspection, calmer pages,
+   the same blue and orange. Styles are in look.css.
+   ===================================================================== */
+document.documentElement.classList.add(M ? 'lk-m' : 'lk-d');
+Object.assign(ICON, {
+  calendar: ICON.cal, pen: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', dollar: '<path d="M12 2v20M17 6.5C16 5 14.3 4.5 12 4.5c-2.8 0-4.8 1.3-4.8 3.600 0 5 10 2.5 10 7.600 0 2.400-2.200 3.8-5.200 3.8-2.600 0-4.5-.8-5.5-2.5"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>', alert: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17.2v.1"/>', pin: '<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>', building: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2"/>'
+});
+
+/* one blue everywhere, unless another colour was chosen on purpose */
+applyAccent = () => { const c = DB.company.accent; document.documentElement.style.setProperty('--accent', c && !['#1f6feb', '#3451d1'].includes(c.toLowerCase()) ? c : 'var(--brand)'); };
+
+const _drawChartsLk = drawCharts; drawCharts = function () { if (window._mdata?.rev) _mdata.rev = _mdata.rev.map(Math.round); return _drawChartsLk(); };
+
+/* ---------- the five steps of an inspection ---------- */
+function lkSteps(i) {
+  const p = pricing(i), rs = reportStats(i), past = !!i.datetime && dayOf(i.datetime) < todayStr(), id = i.id, off = i.cancelled || i.deleted;
+  const paid = p.due <= 0, late = past && !off;
+  return [
+    { k: 'conf', icon: 'check', t: 'Confirmed', s: i.confirmed ? 'Yes' : 'Not yet', st: i.confirmed ? 'ok' : 'wait', go: i.confirmed ? `confirmBox('Mark this inspection as not confirmed?',()=>toggleConfirm('${id}'),'Not confirmed')` : `hsConfirm('${id}')` },
+    { k: 'sign', icon: 'pen', t: 'Agreement', s: i.agreementSigned ? `Signed${i.agreementSigned.name ? ' by ' + i.agreementSigned.name : ''}` : 'Not signed', st: i.agreementSigned ? 'ok' : late ? 'late' : 'wait', go: `signModal('${id}')` },
+    { k: 'paid', icon: 'dollar', t: 'Payment', s: !p.total ? 'No fee' : paid ? 'Paid' : `${money(p.due)} due`, st: paid ? 'ok' : p.paid > 0 ? 'part' : i.published || late ? 'late' : 'wait', go: `payModal('${id}')` },
+    { k: 'rep', icon: 'tpl', t: 'Report', s: i.published ? 'Finished' : !i.report ? 'Not started' : `${rs.pct}% done`, st: i.published || (i.report && rs.pct >= 100) ? 'ok' : i.report && rs.done ? 'part' : late ? 'late' : 'wait', go: `startReport('${id}')` },
+    { k: 'pub', icon: 'send', t: 'Sent to client', s: i.published ? (i.publishedAt ? fmtDate(i.publishedAt) : 'Yes') : 'Not yet', st: i.published ? 'ok' : late ? 'late' : 'wait', go: i.report ? `go('view/${id}')` : `startReport('${id}')` }];
+}
+const lkDots = i => { const L = lkSteps(i); return `<span class="lk-dots" role="img" aria-label="${esc(L.map(s => `${s.t}: ${s.s}`).join(', '))}">${L.map(s => `<i class="${s.st}" title="${esc(`${s.t}: ${s.s}`)}">${ic(s.icon, 13)}</i>`).join('')}</span>`; };
+const lkServices = i => (i.services || []).map(x => service(x.serviceId)?.name).filter(Boolean).map(n => n.replace(/ (Inspection|Testing)$/, '')).join(', ');
+const lkClient = i => (i.clients || []).map(c => cname(contact(c))).filter(Boolean).join(', ');
+const lkPill = i => { const s = inspStatus(i); return ['unconfirmed', 'draft', 'cancelled', 'deleted'].includes(s.k) ? `<span class="pill ${s.k}">${i.quote && s.k === 'draft' ? 'Quote' : s.t}</span>` : ''; };
+
+inspRow = function (i) {
+  const st = inspStatus(i), p = pricing(i), d = i.datetime ? new Date(i.datetime) : null, today = d && dayOf(i.datetime) === todayStr();
+  return `<a class="irow st-${st.k}" href="#/inspection/${i.id}"><div class="irow-date ${today ? 'now' : ''}"><small>${d ? d.toLocaleDateString(undefined, { month: 'short' }) : ''}</small><b>${d ? d.getDate() : '–'}</b><small>${d ? d.toLocaleDateString(undefined, { weekday: 'short' }) : ''}</small></div>
+    <div class="irow-main"><div class="irow-t"><span>${esc([i.address || 'No address', i.unit && 'unit ' + i.unit].filter(Boolean).join(', '))}</span>${lkPill(i)}</div>
+    <div class="irow-s">${esc([d && fmtTime(i.datetime), lkClient(i), lkServices(i) || i.city].filter(Boolean).join(' · '))}</div>${lkDots(i)}</div>
+    <div class="irow-r">${p.total ? money(p.total) : ''}${i.cancelled ? '' : p.due > 0 && p.total > 0 ? `<small class="due">${p.paid > 0 ? money(p.due) + ' due' : 'not paid'}</small>` : p.total ? '<small class="paidt">paid</small>' : ''}</div></a>`;
+};
+
+/* ---------- dashboard ---------- */
+vDashboard = function () {
+  const L = liveInspections().filter(i => !i.cancelled), t = todayStr(), list = (a, msg) => a.length ? a.map(i => inspRow(i)).join('') : `<div class="empty sm-e"><p>${msg}</p></div>`;
+  const today = L.filter(i => dayOf(i.datetime) === t && !i.draft).sort(byDate), upcoming = L.filter(i => dayOf(i.datetime) > t && !i.draft).sort(byDate);
+  const prog = L.filter(i => inspStatus(i).k === 'progress' && dayOf(i.datetime) !== t).sort(byDate), drafts = L.filter(i => i.draft), unconf = upcoming.slice(6).filter(i => !i.confirmed && !hsWeb(i));
+  const need = L.filter(i => !i.draft).map(i => ({ i, a: alertsFor(i).filter(a => a.lvl === 'err' || (a.lvl === 'warn' && dayOf(i.datetime) <= t)) })).filter(x => x.a.length).sort((x, y) => byDate(y.i, x.i));
+  const month = L.filter(i => dayOf(i.datetime).startsWith(t.slice(0, 7)) && !i.draft), rev = month.reduce((a, i) => a + pricing(i).total, 0), out = L.reduce((a, i) => a + (i.published || dayOf(i.datetime) < t ? pricing(i).due : 0), 0);
+  const tasks = DB.tasks.filter(x => !x.done).sort((a, b) => (a.due || '9') > (b.due || '9') ? 1 : -1).slice(0, 5), ob = outbox();
+  const hr = new Date().getHours(), hello = `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}, ${(DB.company.inspector || '').split(' ')[0]}`, date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const kpi = (href, icon, label, v, cls = '', click = '') => `<a class="kpi ${cls}" href="${href}" ${click ? `onclick="${click}"` : ''}><i>${ic(icon, 19)}</i><span><small>${label}</small><b>${v}</b></span></a>`;
+  const more = (href, l) => `<a class="link" href="${href}">${l}</a>`, onRoute = today.length ? `<a class="btn sm" href="#/route">${ic('route', 15)} Today's route</a>` : '';
+  const body = `${M ? `<div class="lk-hello"><h2>${esc(hello)}</h2><p>${date}</p></div>` : ''}${leadsCard()}${hsNewCard()}
+    <div class="kpis">${kpi('#/calendar', 'cal', 'Today', today.length)}${kpi('#/inspections', 'list', 'This month', month.length, '', "UI.filter='all'")}${kpi('#/metrics', 'chart', 'Income this month', money(rev))}${kpi('#/inspections', 'dollar', 'Still to be paid', money(out), out > 0 ? 'warn' : '', "UI.filter='unpaid'")}</div>
+    <div class="lk-2"><div class="stack">
+      ${card('Today', list(today, 'No inspections today.'), onRoute, 'lk-today')}
+      ${card('Coming up', list(upcoming.slice(0, 6), 'Nothing is booked after today.'), upcoming.length > 6 ? more('#/inspections', `All ${upcoming.length}`) : '')}
+      ${prog.length ? card('Reports to finish', list(prog, '')) : ''}${unconf.length ? card('Not confirmed yet', list(unconf, '')) : ''}${drafts.length ? card('Drafts and quotes', list(drafts, '')) : ''}</div>
+    <div class="stack">
+      ${card('Needs your attention', need.length ? need.slice(0, 6).map(x => `<a class="lk-need" href="#/inspection/${x.i.id}"><b>${esc(x.i.address || 'No address')}</b><small>${fmtDate(x.i.datetime)}</small><span>${x.a.map(a => `<em class="${a.lvl}">${esc(a.t)}</em>`).join('')}</span></a>`).join('') + (need.length > 6 ? `<p class="muted sm">and ${need.length - 6} more</p>` : '') : `<div class="lk-good">${ic('check', 18)} Everything is in order.</div>`, need.length ? `<span class="count">${need.length}</span>` : '')}
+      ${card('Calendar', calendarHTML(), more('#/calendar', 'Open'))}
+      ${card('Tasks', tasks.length ? tasks.map(taskRow).join('') : '<div class="empty sm-e"><p>No open tasks.</p></div>', `<button class="link" onclick="addTask()">Add a task</button>`)}
+      ${ob.length ? card('Messages to send', ob.slice(0, 4).map(q => `<a class="lk-need" href="#/automations"><b>${esc(q.r.name)}</b><small>${esc(q.i.address)} · to ${esc(q.rc.map(cname).join(', '))}</small></a>`).join(''), more('#/automations', `All ${ob.length}`)) : ''}</div></div>
+    ${card('Where you inspect', `<div id="dmap" class="dmap"><p class="muted sm pad">Loading the map…</p></div>`, `<span class="row gap"><button class="btn sm" onclick="UI.mapZ=(UI.mapZ||0)+1;drawDashMap()" aria-label="Closer">+</button><button class="btn sm" onclick="UI.mapZ=(UI.mapZ||0)-1;drawDashMap()" aria-label="Further away">−</button></span>`)}`;
+  return shell(body, M ? 'Home' : hello, M ? {} : { right: `<span class="lk-date">${date}</span><button class="btn" onclick="newInspection({quote:true})">New quote</button>` });
+};
+
+/* ---------- list of inspections ---------- */
+vInspections = function () {
+  const t = todayStr(), day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }, on = i => !i.deleted, dy = i => dayOf(i.datetime);
+  const F = { all: ['All', on], today: ['Today', i => on(i) && dy(i) === t], tomorrow: ['Tomorrow', i => on(i) && dy(i) === day(1)], future: ['Upcoming', i => on(i) && dy(i) > t], past: ['Past', i => on(i) && dy(i) < t], yesterday: ['Yesterday', i => on(i) && dy(i) === day(-1)], unconfirmed: ['Not confirmed', i => on(i) && !i.confirmed && !i.cancelled], progress: ['Report started', i => on(i) && inspStatus(i).k === 'progress'], unpaid: ['Not paid', i => on(i) && !i.cancelled && pricing(i).due > 0], published: ['Sent', i => on(i) && i.published], deleted: ['Trash', i => i.deleted] };
+  const f = F[UI.filter] ? UI.filter : 'all', q = UI.q.toLowerCase(), hit = i => !q || JSON.stringify([i.address, i.city, i.orderId, i.postal, (i.clients || []).map(c => cname(contact(c))), cname(contact(i.buyerAgent)), cname(contact(i.listingAgent))]).toLowerCase().includes(q);
+  const rows = DB.inspections.filter(F[f][1]).filter(hit).sort((a, b) => ['past', 'all', 'deleted', 'published', 'unpaid'].includes(f) ? -byDate(a, b) : byDate(a, b)), trash = f === 'deleted';
+  const chips = Object.entries(F).map(([k, [l, fn]]) => { const n = DB.inspections.filter(fn).length; return n || k === f || k === 'all' ? `<button class="chip ${f === k ? 'on' : ''}" aria-pressed="${f === k}" onclick="UI.filter='${k}';render()">${l} <small>${n}</small></button>` : ''; }).join('');
+  const tools = `<div class="toolbar"><div class="search-in">${ic('search', 16)}<input placeholder="Search address, client, agent or number" aria-label="Search inspections" value="${esc(UI.q)}" oninput="UI.q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{render();const e=$('.search-in input');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)"></div>${M ? '' : `<button class="btn" onclick="exportInspections()">Export (CSV)</button>`}</div><div class="chips">${chips}</div>`;
+  const back = i => `<button class="btn sm" onclick="event.stopPropagation();undelete('${i.id}')">Restore</button>`;
+  const list = !rows.length ? empty(trash ? 'The trash is empty.' : q ? 'Nothing found. Try another word.' : 'No inspections here.', trash || q ? '' : `<button class="btn primary" onclick="newInspection()">New inspection</button>`)
+    : M ? rows.map(i => trash ? `<div class="irow"><div class="irow-main"><div class="irow-t"><span>${esc(i.address || 'No address')}</span></div><div class="irow-s">${fmtDate(i.datetime)}</div></div>${back(i)}</div>` : inspRow(i)).join('')
+      : `<table class="tbl lk-list"><thead><tr><th>Date</th><th>Property</th><th>Client and agent</th><th>Services</th><th>Progress</th><th class="r">Price</th></tr></thead><tbody>${rows.map(i => { const p = pricing(i), ag = cname(contact(i.buyerAgent)); return `<tr class="st-${inspStatus(i).k}" ${trash ? '' : `onclick="go('inspection/${i.id}')"`}><td><b>${fmtDate(i.datetime)}</b><small>${fmtTime(i.datetime)}</small></td><td>${trash ? `<b>${esc(i.address || 'No address')}</b>` : `<a href="#/inspection/${i.id}"><b>${esc(i.address || 'No address')}</b></a>`} ${lkPill(i)}<small>${esc([i.unit && 'Unit ' + i.unit, i.city, i.orderId && '#' + i.orderId].filter(Boolean).join(' · '))}</small></td><td>${esc(lkClient(i)) || '<span class="muted">No client</span>'}${ag ? `<small>Agent: ${esc(ag)}</small>` : ''}</td><td>${esc(lkServices(i)) || '<span class="muted">–</span>'}</td><td>${trash ? back(i) : lkDots(i)}</td><td class="r"><b>${money(p.total)}</b><small class="${p.due > 0 ? 'due' : 'paidt'}">${i.cancelled ? '' : p.due > 0 ? (p.paid > 0 ? money(p.due) + ' due' : 'not paid') : p.total ? 'paid' : ''}</small></td></tr>`; }).join('')}</tbody></table>`;
+  return shell(`${tools}<section class="card flush lk-lc"><div class="card-b">${list}</div></section>${trash || !rows.length ? '' : `<p class="lk-key">${[['ok', 'done'], ['part', 'started'], ['wait', 'still to do'], ['late', 'late']].map(([k, l]) => `<span><i class="${k}"></i>${l}</span>`).join('')}</p>`}`, 'Inspections');
+};
+
+/* ---------- one inspection ---------- */
+vInspection = function (r) {
+  const i = insp(r.id); if (!i) return shell(empty('Inspection not found.'), 'Inspection', { back: "go('inspections')" });
+  const p = pricing(i), rs = reportStats(i), id = i.id, cv = coverPhotoId(i), src = i.re && insp(i.re.from), addr = fullAddr(i);
+  const ppl = (lbl, cid) => { const c = contact(cid); return c ? `<div class="person"><div class="avatar">${esc(((c.first || '')[0] || '') + ((c.last || '')[0] || '')) || '?'}</div><div><small>${lbl}</small><a href="#/contact/${c.id}"><b>${esc(cname(c))}</b></a>${c.email ? `<span><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></span>` : ''}</div><div class="person-r">${c.phone ? `<a class="btn sm" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}</div></div>` : ''; };
+  const people = [...(i.clients || []).map((c, k) => ppl(k ? 'Additional client' : 'Client', c)), ppl("Client's agent", i.buyerAgent), ppl('Listing agent', i.listingAgent), ...(i.others || []).map(o => ppl(o.role || 'Other', o.id))].join('');
+  const b = (icon, label, fn, cls = '') => `<button class="btn ${cls}" onclick="${fn}">${ic(icon, 17)} ${label}</button>`;
+  const actions = `<div class="actions"><button class="btn cta" onclick="startReport('${id}')">${ic('tpl', 17)} ${i.report ? `Continue report · ${rs.pct}%` : 'Start report'}</button>${i.report ? b('eye', 'View report', `go('view/${id}')`) : ''}${i.published && reSource(i).length ? b('check', 'Re-inspection', `reStart('${id}')`) : ''}${b('pen', 'Edit', `go('edit/${id}')`)}${b('mail', 'E-mail or text', `commsModal('${id}')`)}${addr ? b('pin', 'Directions', `openExternal('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr).replace(/'/g, '%27')}')`) : ''}${b('more', 'More', `moreInspActions('${id}')`)}</div>`;
+  const head = `<section class="card lk-head"><button class="lk-photo" onclick="${i.report ? `coverModal('${id}')` : cv ? `viewPhoto('${cv}')` : `document.getElementById('lk-pic').click()`}" aria-label="${cv ? 'Photo of the home' : 'Add a photo of the home'}">${cv ? `<img data-photo="${cv}" alt="Photo of the home">` : `${ic('home', 34)}<span>Add a photo</span>`}</button><input type="file" id="lk-pic" accept="image/*" hidden onchange="setPropPhoto('${id}',this.files[0])">
+    <div class="lk-hm"><div class="lk-tags">${lkPill(i)}${i.quote && !i.draft ? '<span class="pill draft">Quote</span>' : ''}${i.re ? '<span class="pill scheduled">Re-inspection</span>' : ''}${hsWeb(i) ? '<span class="pill scheduled">Booked online</span>' : ''}</div><h2>${esc([i.address || 'No address', i.unit && 'unit ' + i.unit].filter(Boolean).join(', '))}</h2><p class="muted">${esc([i.city, i.province, i.postal].filter(Boolean).join(', '))}</p>
+    <ul class="lk-facts"><li>${ic('cal', 16)} <b>${fmtDate(i.datetime)}</b></li><li>${ic('clock', 16)} <b>${fmtTime(i.datetime)}</b>${p.hours ? ` · ${p.hours} hours` : ''}</li><li>${ic('user', 16)} ${esc(i.inspector || '')}</li>${i.orderId ? `<li class="muted">#${esc(i.orderId)}</li>` : ''}${i.weather ? `<li class="muted">${esc(i.weather)}</li>` : ''}</ul></div>${actions}
+    <div class="lk-steps">${lkSteps(i).map(s => `<button class="${s.st}" onclick="${s.go}"><i>${ic(s.icon, 17)}</i><span><b>${s.t}</b><small>${esc(s.s)}</small></span></button>`).join('')}</div></section>
+    ${i.re ? `<p class="ok-note">Re-inspection of the inspection on ${fmtDate(i.re.date)}${src ? ` (<a href="#/inspection/${src.id}">open it</a>)` : ''}. The report covers only its deficiencies.</p>` : ''}`;
+  const secs = (i.report?.sections || []).map(s => ({ s, n: secProgress(s) })), started = i.report ? `<div class="lk-rep"><div class="prog big"><span style="width:${rs.pct}%"></span></div><p><b>${rs.done}</b> of ${rs.total} items done</p></div><div class="lk-sev"><div class="s3"><b>${rs.defects[3]}</b>Safety</div><div class="s2"><b>${rs.defects[2]}</b>Recommended</div><div class="s1"><b>${rs.defects[1]}</b>Maintenance</div></div>
+      ${isRe(i) ? '' : `<div class="lk-secs">${secs.map(({ s, n }, k) => `<button class="${n.d >= n.t && n.t ? 'done' : n.d ? 'part' : ''}" onclick="UI.rsec=${k};UI.ritem=0;UI.mview='items';go('report/${id}')"><span>${esc(s.name)}</span><small>${n.def ? `<b class="sev2t">${n.def} found</b> · ` : ''}${n.d}/${n.t}</small></button>`).join('')}</div>`}
+      <p class="sm lk-portal">${ic('globe', 15)} Client portal: <a href="#" onclick="event.preventDefault();portalModal('${id}')">${i.portalUrl ? 'online since ' + fmtDate(i.portalAt) : portalOn() ? 'not online yet' : 'set up'}</a></p>` : empty('The report is not started yet.', `<button class="btn cta" onclick="startReport('${id}')">Start report</button>`);
+  const fees = `<table class="fees">${p.lines.map(l => `<tr><td>${esc(l.label)}</td><td class="r">${money(l.amt)}</td></tr>`).join('')}${p.disc ? `<tr><td>Discount (${esc(i.discountCode)})</td><td class="r">−${money(p.disc)}</td></tr>` : ''}<tr><td>${esc(DB.company.taxName)} ${DB.company.taxRate}%</td><td class="r">${money(p.tax)}</td></tr><tr class="tot"><td>Total</td><td class="r">${money(p.total)}</td></tr>${p.paid ? `<tr><td>Paid</td><td class="r">${money(p.paid)}</td></tr>` : ''}<tr class="${p.due > 0 ? 'due' : 'lk-paid'}"><td>${p.due > 0 ? 'Still to be paid' : 'Paid in full'}</td><td class="r">${money(p.due)}</td></tr></table>${i.requirePayment && p.due > 0 ? '<p class="muted sm">The report is released after payment.</p>' : ''}`;
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '', tplName = i.report?.templateName || template(service(i.services?.[0]?.serviceId)?.templateId)?.name;
+  const body = `${head}${(() => { try { return hsBookingCard(i); } catch (e) { console.error(e); return ''; } })()}<div class="lk-2"><div class="stack">
+      ${card('Report', started, i.report ? `<button class="link" onclick="startReport('${id}')">Open</button>` : '')}
+      ${card('People', people || empty('No people added.'), `<button class="link" onclick="go('edit/${id}')">Change</button>`)}
+      ${card('Notes', `<label class="lbl" for="lk-n1">Notes the client can see</label><textarea class="in auto" id="lk-n1" oninput="insp('${id}').notes=this.value;saveSoon();autoGrow(this)">${esc(i.notes)}</textarea><label class="lbl" for="lk-n2">Notes only for you</label><textarea class="in auto" id="lk-n2" oninput="insp('${id}').internalNotes=this.value;saveSoon();autoGrow(this)">${esc(i.internalNotes)}</textarea>`)}</div>
+    <div class="stack">
+      ${card('Fees', fees, `<button class="btn sm" onclick="payModal('${id}')">Payment</button>`)}
+      ${card('Property', `<dl class="dl">${row('Square feet', i.sqft)}${row('Year built', i.yearBuilt)}${row('Foundation', i.foundation)}${row('Unit', i.unit)}${row('Heard about us', i.referral)}${row('Template', tplName)}</dl>${propPhotoBlock(i)}`, '', 'lk-prop')}
+      ${card('What happened', (i.log || []).length ? `<ul class="log">${i.log.slice(0, 30).map(l => `<li><span>${esc(l.t)}</span><small>${fmtDT(l.at)}</small></li>`).join('')}</ul>` : empty('Nothing yet.'))}</div></div>`;
+  return shell(body, 'Inspection', { back: M ? "go('inspections')" : '' });
+};
+
+/* ---------- frame ---------- */
+const _shellLk = shell;
+shell = function (content, title, opts = {}) {
+  const h = _shellLk(content, title, opts); if (M) return h;
+  const who = DB.company.inspector || DB.company.name || '', ini = who.split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase();
+  return h.replace(/<div class="sp-user"[\s\S]*?<\/div><\/div><\/header>/, () => `<button class="btn cta lk-new" onclick="newInspection()">${ic('plus', 16)} New inspection</button><button class="lk-user" onclick="UI.stab='profile';go('settings')" title="${esc(who)}: settings">${DB.company.inspectorPhoto ? `<img src="${DB.company.inspectorPhoto}" alt="">` : esc(ini)}</button></div></header>`).replace(/<span class="sp-nav-r">[\s\S]*?<\/span>(?=<\/div><\/nav>)/, '').replace('<button class="round-btn"', () => `<button class="round-btn" onclick="toggleTheme()" title="Dark or light">${ic('moon', 18)}</button><button class="round-btn"`);
+};
+vMore = function () {
+  const n = outboxCount(), item = (k, icon, l, s, extra = '') => `<a href="#/${k}"><i>${ic(icon, 21)}</i><span><b>${l}</b><small>${s}</small></span>${extra}</a>`, act = (fn, icon, l, s) => `<a href="#" onclick="event.preventDefault();${fn}"><i>${ic(icon, 21)}</i><span><b>${l}</b><small>${s}</small></span></a>`;
+  return shell(`<div class="lk-more">${item('route', 'route', "Today's route", 'The best order for your visits')}${item('calendar', 'cal', 'Calendar', 'Month view and open times')}${item('tasks', 'task', 'Tasks', 'Your own reminders', taskBadge())}${item('messages', 'chat', 'Messages', 'Texts with clients')}${item('automations', 'bolt', 'Automations', 'Messages waiting to be sent', n ? `<em class="badge orange">${n}</em>` : '')}${item('templates', 'tpl', 'Templates', 'Sections and comments of your reports')}${item('metrics', 'chart', 'Metrics', 'Income, services, agents')}${item('settings', 'gear', 'Settings', 'Company, prices, booking, devices')}${act('toggleTheme()', 'moon', 'Dark or light', 'Change the colours of the screen')}${act('backupNow()', 'inbox', 'Back up now', 'Save a copy of everything')}</div><p class="center muted sm">${esc(DB.company.name)}</p>`, 'More');
+};
+
+/* ---------- settings in groups ---------- */
+const LK_SET = [['Business', ['Company', 'Services & Fees', 'Discount codes', 'Payments', 'Contracts']], ['Bookings', ['Website & Booking', 'Availability', 'Booking alerts', 'Quote widget']], ['Reports', ['Report', 'Lists & Tags', 'AI assistant']], ['Messages', ['E-mail sending', 'Text messaging', 'Client portal']], ['Your data', ['Sync devices', 'Import from Spectora', 'Backup & Data']]];
+const _vSettingsLk = vSettings;
+vSettings = function (r) {
+  return _vSettingsLk(r).replace(/<div class="stabs">([\s\S]*?)<\/div>/, (m, list) => {
+    const B = [...list.matchAll(/<button[\s\S]*?<\/button>/g)].map(x => ({ h: x[0], l: x[0].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim() })), left = new Set(B), take = l => { const b = B.find(x => x.l === l); if (b) left.delete(b); return b ? b.h : ''; };
+    const out = LK_SET.map(([g, L]) => { const h = L.map(take).join(''); return h ? `<h4>${g}</h4>${h}` : ''; }).join(''); return `<div class="stabs">${out}${left.size ? `<h4>More</h4>${[...left].map(b => b.h).join('')}` : ''}</div>`;
+  });
+};
 </script></body></html>

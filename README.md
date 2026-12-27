@@ -266,6 +266,9 @@ inspectpro/
 │   ├── www/index.html      ← the InspectPro mobile app
 │   ├── assets/             app icon and splash screen
 │   └── scripts/patch-android.js  adds microphone and camera permissions
+├── addon/          online bookings, connection to the home server, and the look of both apps
+│   ├── home-server.js, look.js, look.css
+│   └── apply.py            writes them into both apps: python3 addon/apply.py
 ├── docs/           download website (GitHub Pages) and screenshots
 │   ├── index.html          the download page
 │   ├── make-screenshots.js takes all the screenshots
