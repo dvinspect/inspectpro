@@ -123,7 +123,7 @@
       const set = yes => { if (yes && only) homes.forEach(x => { if (x.id !== s.id) delete pick.services[x.id]; }); if (yes) pick.services[s.id] = pick.services[s.id] || []; else delete pick.services[s.id]; oops(''); drawServices(); summary(); remember(); };
       if (only) box.addEventListener('click', () => set(!on)); else box.addEventListener('change', () => set(box.checked)); /* a second click takes a home type away again */
       const m = range(s), price = s.base + (m ? m.fee : 0), more = !m && s.modifiers.some(x => x.fee);
-      const pr = el('span', 'pr'); if (more) pr.append(el('small', '', 'from ')); pr.append(money(price));
+      const pr = el('span', 'pr'); if (more) pr.append(el('small', '', 'from ')); pr.append(price ? money(price) : 'Call for pricing');
       const lab = el('label', '', box, el('b', '', s.name), pr); if (s.description) lab.append(el('span', 'de', s.description));
       const d = el('div', 'svc' + (on ? ' on' : ''), lab);
       if (on && s.addons.length) d.append(el('div', 'adds', el('p', '', 'Add to this service'), ...s.addons.map(a => {
@@ -152,7 +152,7 @@
     if (pick.date) facts.push(['When', longDay(pick.date) + (pick.time ? ' at ' + clock(pick.time) : '')]);
     $('facts').replaceChildren(...facts.flatMap(([k, v]) => [el('dt', '', k), el('dd', '', v)]));
     const row = (k, v, c) => el('tr', c || '', el('td', '', k), el('td', '', v)); $('empty').hidden = p.lines.length > 0;
-    $('price').replaceChildren(...(p.lines.length ? [...p.lines.map(([k, v]) => row(k, v ? money(v) : 'on request')), ...(p.disc ? [row(`Discount (${code.code})`, money(-p.disc))] : []), row(`${I.tax.name} ${I.tax.rate}%`, money(p.tax)), row('Total', money(p.total), 'tot')] : []));
+    $('price').replaceChildren(...(p.lines.length ? [...p.lines.map(([k, v]) => row(k, v ? money(v) : 'Call for pricing')), ...(p.disc ? [row(`Discount (${code.code})`, money(-p.disc))] : []), ...(p.sub ? [row(`${I.tax.name} ${I.tax.rate}%`, money(p.tax)), row('Total', money(p.total), 'tot')] : [row('Total', 'Call for pricing', 'tot')])] : []));
   }
   async function applyCode() {
     const c = val('discount').toUpperCase(), say = (t, k) => { $('code-say').textContent = t; $('code-say').className = 'hint ' + (k || ''); };
@@ -201,7 +201,7 @@
   }
   function drawAgreement() {
     const L = papers(), p = price(), c = I.company; $('paper').hidden = $('ag-lead').hidden = !L.length; $('ag-lead').textContent = L.length > 1 ? `Please read the ${L.length} agreements for your services, then sign once for all of them.` : 'Please read the agreement, then sign below.';
-    const rows = [['Home', place() + (val('unit') ? ` (unit ${val('unit')})` : ''), 0], ['Services', Object.keys(pick.services).map(id => { const s = I.services.find(x => x.id === id); return [s.name, ...pick.services[id].map(x => s.addons.find(y => y.id === x).name)].join(' + '); }).join(', '), 1], ['When', `${longDay(pick.date)} at ${clock(pick.time)}`, 2], ['Name', `${fullName()}, ${val('phone')}, ${val('email')}`, 3], ['Total', `${money(p.total)} with ${I.tax.name}`, 1]];
+    const rows = [['Home', place() + (val('unit') ? ` (unit ${val('unit')})` : ''), 0], ['Services', Object.keys(pick.services).map(id => { const s = I.services.find(x => x.id === id); return [s.name, ...pick.services[id].map(x => s.addons.find(y => y.id === x).name)].join(' + '); }).join(', '), 1], ['When', `${longDay(pick.date)} at ${clock(pick.time)}`, 2], ['Name', `${fullName()}, ${val('phone')}, ${val('email')}`, 3], ['Total', p.sub ? `${money(p.total)} with ${I.tax.name}` : 'Call for pricing', 1]];
     $('review').replaceChildren(...rows.map(([k, v, n]) => { const b = el('button', 'link', 'Change'); b.type = 'button'; b.setAttribute('aria-label', 'Change ' + k.toLowerCase()); b.addEventListener('click', () => show(n)); return el('div', '', el('span', '', k), el('b', '', v), b); }));
     if (!L.length) return;
     const v = { company: c.name, company_phone: c.phone, company_email: c.email, inspector: c.inspector, address: place(), date: longDay(pick.date), time: clock(pick.time), client_name: fullName(), client_first: val('first'), client_address: val('clientAddress'), client_email: val('email'), client_phone: val('phone'), total: money(p.total), due: money(p.total), subtotal: money(cents(p.sub - p.disc)), tax: money(p.tax), tax_name: I.tax.name, today: longDay(I.today), inspector_licence: c.license, company_licence: c.licence2, report_due: 'within 24 hours of the inspection', payment_terms: c.terms, services: I.services.filter(s => pick.services[s.id]).map(s => s.name).join(', ') };
