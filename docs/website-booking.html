@@ -1,0 +1,24 @@
+<!-- DV Property Inspections: online booking. Paste all of this into the "Embed code" box on the website. -->
+<style>
+  #dv-booking { display: block; width: 100%; height: 1250px; border: 0; background: transparent; }
+</style>
+<iframe id="dv-booking" title="Book your home inspection online" src="https://dvpropertyinspections-blip.github.io/inspectpro/booking.html?on=website"></iframe>
+<noscript>To book, call <a href="tel:+17808802142">780-880-2142</a>.</noscript>
+<script>
+  (function () {
+    var form = document.getElementById('dv-booking');
+    window.addEventListener('message', function (e) {
+      var m = e.data && e.data.dvBooking;
+      if (!m || e.source !== form.contentWindow || e.origin !== 'https://dvpropertyinspections-blip.github.io') return;
+      /* the box is always exactly as tall as the form: no scrolling inside a box */
+      if (m.height > 200 && m.height < 20000) form.style.height = m.height + 'px';
+      /* after "Next", or when an answer is missing: show the right spot, below the menu of the website */
+      if (typeof m.y === 'number') setTimeout(function () {
+        var page = window, top = form.getBoundingClientRect().top + m.y;
+        try { while (page.frameElement) { top += page.frameElement.getBoundingClientRect().top; page = page.parent; } } catch (x) { }
+        var menu = page.document.querySelector('header'), cover = menu ? Math.min(menu.offsetHeight, 200) : 0;
+        if (top < cover || top > page.innerHeight * 0.6) page.scrollTo({ top: page.scrollY + top - cover, behavior: 'smooth' });
+      }, 80);
+    });
+  })();
+</script>

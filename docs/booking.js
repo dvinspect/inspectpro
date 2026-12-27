@@ -67,6 +67,11 @@
     } catch { }
   }
 
+  /* ---------- inside our own website (booking.html?on=website): the page there gives us our full height and does the scrolling ---------- */
+  const inside = /[?&]on=website\b/.test(location.search), tell = m => { if (inside && parent !== window) parent.postMessage({ dvBooking: m }, '*'); };
+  const see = (e, gap = 20) => tell({ y: Math.round(e.getBoundingClientRect().top + scrollY - gap) });
+  if (inside) { document.documentElement.classList.add('in'); new ResizeObserver(() => tell({ height: Math.ceil(document.body.getBoundingClientRect().height) })).observe(document.body); }
+
   /* ---------- steps ---------- */
   function drawSteps() {
     $('steps').replaceChildren(...STEPS.map(([id, name], n) => {
@@ -79,7 +84,7 @@
     document.querySelectorAll('.step').forEach(s => { s.hidden = s.dataset.step !== STEPS[n][0]; });
     if (STEPS[n][0] === 'sign') drawAgreement();
     $('back').hidden = n === 0; $('next').textContent = n === STEPS.length - 1 ? 'Book inspection' : 'Next'; drawSteps();
-    if (!first) { $('h-' + STEPS[n][0]).focus({ preventScroll: true }); const y = $('steps').getBoundingClientRect().top + scrollY - 14; if (scrollY > y || y - scrollY > innerHeight / 2) scrollTo({ top: y }); }
+    if (!first) { $('h-' + STEPS[n][0]).focus({ preventScroll: true }); if (inside) return see($('steps')); const y = $('steps').getBoundingClientRect().top + scrollY - 14; if (scrollY > y || y - scrollY > innerHeight / 2) scrollTo({ top: y }); }
   }
   function go(n) { for (let k = at; k < n; k++) if (!check(k)) { if (k !== at) show(k); check(k); return false; } show(n); remember(); return true; }
 
@@ -104,9 +109,9 @@
     if (id === 'services') { if (Object.keys(pick.services).length) return true; oops('Please choose at least one service.'); return false; }
     if (id === 'date') { if (pick.date && pick.time) return true; oops(pick.date ? 'Please choose a start time.' : 'Please choose a day and a start time.'); return false; }
     let first = null; for (const [k, rule] of Object.entries(RULES[id])) { const t = rule() || ''; mark(k, t); if (t && !first) first = k; }
-    if (first) { const x = $(first); x.scrollIntoView({ block: 'center' }); if (first === 'choices') { const q = said.findIndex(v => v === null); $(`q${q}-Yes`).focus({ preventScroll: true }); } else if (first !== 'signature') x.focus({ preventScroll: true }); return false; } return true;
+    if (first) { const x = $(first); if (inside) see(x, 90); else x.scrollIntoView({ block: 'center' }); if (first === 'choices') { const q = said.findIndex(v => v === null); $(`q${q}-Yes`).focus({ preventScroll: true }); } else if (first !== 'signature') x.focus({ preventScroll: true }); return false; } return true;
   }
-  function oops(t) { $('oops').hidden = !t; $('oops').textContent = t; if (t) $('oops').scrollIntoView({ block: 'nearest' }); }
+  function oops(t) { $('oops').hidden = !t; $('oops').textContent = t; if (t) { if (inside) see($('oops'), 300); else $('oops').scrollIntoView({ block: 'nearest' }); } }
 
   /* ---------- services and price ---------- */
   const range = s => { const q = num('sqft') || 0; return q && s.modifiers.find(m => q >= m.min && q < m.max); };
@@ -250,7 +255,7 @@
     $('done').replaceChildren(mark_, h, el('p', 'lead', p + 'We have your booking' + (j.signed ? ' and your signed agreement' : '') + '.'), el('div', 'nextup', el('h3', '', 'What happens now'), el('ul', '', el('li', '', 'We will call or e-mail you to confirm the time.'), ...(j.signed ? [el('li', '', 'Please save your copy of the signed agreement with the button below. It is not sent by e-mail automatically.')] : []), el('li', '', `Need to change something? Call us at ${$('call').querySelector('span').textContent}.`))), ...(j.signed ? [el('p', 'row', save, saveSay)] : []),
       el('div', 'review', ...[['When', (j.when || `${longDay(pick.date)} at ${clock(pick.time)}`).replace(/ (?=[AP]M\b)/, '\u00a0')], ['Home', j.address || place()], ['Services', (j.services || []).join(', ')], ['Total', j.total ? `${money(j.total)} with ${I.tax.name}` : ''], ['Agreement', j.signed ? `Signed by ${j.signed}` : ''], ['Booking number', j.order || '']].filter(x => x[1]).map(([k, v]) => el('div', '', el('span', '', k), el('b', '', v)))),
       el('p', 'row', cal, Object.assign(el('a', 'btn plain', 'Call us'), { href: $('call').href })));
-    $('book').hidden = true; $('done').hidden = false; scrollTo({ top: 0 }); h.focus({ preventScroll: true });
+    $('book').hidden = true; $('done').hidden = false; if (inside) see($('done')); else scrollTo({ top: 0 }); h.focus({ preventScroll: true });
   }
   async function copy(b, say_) {
     b.disabled = true; say_.textContent = 'Making your copy…'; const r = await ask('copy', { bid }, 30000); b.disabled = false;
