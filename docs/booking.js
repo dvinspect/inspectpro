@@ -40,16 +40,23 @@
   }
 
   /* ---------- start ---------- */
+  /* no price yet: it is shown with a button to call us and cannot be booked online, so nobody signs an agreement for $0 */
+  const byPhone = s => !(s.base > 0) && !s.modifiers.some(m => m.fee > 0);
+  function take(info) {
+    const names = info.services.filter(byPhone).map(s => s.name);
+    I = { ...info, services: info.services.map(s => ({ ...s, addons: s.addons.filter(a => a.fee || !names.includes(a.name)) })) };
+    Object.keys(pick.services).forEach(id => { if (!I.services.some(s => s.id === id && !byPhone(s))) delete pick.services[id]; });
+  }
   function start(info) {
-    I = info;
+    take(info);
     I.referral.forEach(x => $('referral').append(new Option(x, x)));
     if (I.company.phone) { const digits = I.company.phone.replace(/[^\d+]/g, ''); $('call').href = 'tel:' + digits; $('call').querySelector('span').textContent = I.company.phone.replace(/^\+?1[ -]?(?=\d{3}[ -])/, ''); }
     restore();
-    const q = new URLSearchParams(location.search), s = I.services.find(x => x.name === q.get('service'));
+    const q = new URLSearchParams(location.search), s = I.services.find(x => x.name === q.get('service') && !byPhone(x));
     if (s && !Object.keys(pick.services).length) pick.services[s.id] = [];
     if (/^\d{3,6}$/.test(q.get('sqft') || '') && !f.sqft.value) f.sqft.value = q.get('sqft');
     if (I.days[q.get('date')] && !pick.date) { pick.date = q.get('date'); if (I.days[pick.date].open.length === 1) pick.time = I.days[pick.date].open[0]; }
-    if (!Object.keys(pick.services).length && I.services.length === 1) pick.services[I.services[0].id] = [];
+    if (!Object.keys(pick.services).length && I.services.length === 1 && !byPhone(I.services[0])) pick.services[I.services[0].id] = [];
     fixDate(); drawSteps(); drawServices(); drawCalendar(); summary();
     $('wait').hidden = true; $('book').hidden = false; show(0, true);
     if (f.discount.value) applyCode();
@@ -63,7 +70,7 @@
     try {
       const o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (!o) return;
       bid = o.bid; FIELDS.forEach(k => { if (o.v[k]) f[k].value = o.v[k]; }); f.smsOk.checked = !!o.sms; pick.date = o.pick.date; pick.time = o.pick.time;
-      Object.entries(o.pick.services).forEach(([id, a]) => { const s = I.services.find(x => x.id === id); if (s) pick.services[id] = a.filter(x => s.addons.some(y => y.id === x)); });
+      Object.entries(o.pick.services).forEach(([id, a]) => { const s = I.services.find(x => x.id === id && !byPhone(x)); if (s) pick.services[id] = a.filter(x => s.addons.some(y => y.id === x)); });
     } catch { }
   }
 
@@ -119,6 +126,10 @@
     const keep = document.activeElement && document.activeElement.id;
     const homes = I.services.filter(s => s.home), one = homes.length > 1, group = (title, text, list) => { const g = el('div', 'grp', el('h3', '', title), el('p', 'hint', text), ...list.map(row)); g.setAttribute('role', 'group'); g.setAttribute('aria-label', title); return g; };
     const row = s => {
+      if (byPhone(s)) {
+        const tel = $('call').querySelector('span').textContent, a = el('a', 'btn plain', 'Call ' + tel); a.href = $('call').href; a.setAttribute('aria-label', `Call ${tel} for a price for ${s.name}`);
+        const d = el('div', 'svc tocall', el('b', '', s.name), el('span', 'pr', 'Call for pricing')); if (s.description) d.append(el('span', 'de', s.description)); d.append(a); return d;
+      }
       const on = !!pick.services[s.id], box = el('input'), only = one && s.home; box.type = only ? 'radio' : 'checkbox'; if (only) box.name = 'home-type'; box.id = 's-' + s.id; box.checked = on;
       const set = yes => { if (yes && only) homes.forEach(x => { if (x.id !== s.id) delete pick.services[x.id]; }); if (yes) pick.services[s.id] = pick.services[s.id] || []; else delete pick.services[s.id]; oops(''); drawServices(); summary(); remember(); };
       if (only) box.addEventListener('click', () => set(!on)); else box.addEventListener('change', () => set(box.checked)); /* a second click takes a home type away again */
@@ -239,7 +250,7 @@
     working(true); let r = await ask('submit', body, 30000); if (!r.status) { await wait(1500); r = await ask('submit', body, 30000); } /* the same booking number: it can never be booked twice */
     working(false);
     if (r.ok && r.j.ok) return finish(r.j);
-    const j = r.j; if (j.info) { I = j.info; Object.keys(pick.services).forEach(id => { if (!I.services.some(s => s.id === id)) delete pick.services[id]; }); fixDate(); view = null; drawServices(); drawCalendar(); summary(); }
+    const j = r.j; if (j.info) { take(j.info); fixDate(); view = null; drawServices(); drawCalendar(); summary(); }
     if (j.error) {
       const to = j.taken ? 2 : STEPS.findIndex(([id]) => (RULES[id] && j.field in RULES[id]) || (id === 'services' && ['services', 'discount'].includes(j.field)) || (id === 'sign' && j.field === 'agreement'));
       if (j.field === 'agreement') { f.agree.checked = false; said = []; wipe(); } if (to >= 0) { show(to); if (RULES[STEPS[to][0]] && $(j.field)) mark(j.field, j.error); } oops(j.error); return;
