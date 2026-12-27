@@ -31,10 +31,10 @@
   }
   async function open() {
     $('down').hidden = true; $('wait').hidden = false; $('book').hidden = true;
-    for (let n = 0; n < 3; n++) {
-      const r = await ask('info', undefined, 12000);
+    for (let n = 0; n < 2; n++) {
+      const r = await ask('info', undefined, 10000);
       if (r.ok && r.j.services && r.j.services.length) return start(r.j);
-      if (n < 2) await wait(1500 * (n + 1));
+      if (!n) await wait(1500);
     }
     $('wait').hidden = true; $('down').hidden = false;
   }
