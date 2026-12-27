@@ -21,8 +21,8 @@
   let bid = newId();
 
   /* ---------- talking to the server ---------- */
-  async function ask(what, body, ms = 20000) {
-    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  async function ask(what, body, ms = 20000, c = new AbortController()) {
+    const t = setTimeout(() => c.abort(), ms);
     try {
       const r = await fetch(API + what, body === undefined ? { signal: c.signal, cache: 'no-store' } : { method: 'POST', body: JSON.stringify(body), signal: c.signal, headers: { 'Content-Type': 'text/plain' } });
       const j = await r.json().catch(() => ({}));
@@ -31,12 +31,19 @@
   }
   async function open() {
     $('down').hidden = true; $('wait').hidden = false; $('book').hidden = true;
-    for (let n = 0; n < 2; n++) {
-      const r = await ask('info', undefined, 10000);
-      if (r.ok && r.j.services && r.j.services.length) return start(r.j);
-      if (!n) await wait(1500);
-    }
+    const info = await firstInfo(); if (info) return start(info);
     $('wait').hidden = true; $('down').hidden = false;
+  }
+  /* a first connection sometimes hangs: ask again after 1, 3, 6 and 11 seconds without giving up on the earlier ones, and take the first good answer */
+  function firstInfo() {
+    return new Promise(done => {
+      const times = [0, 1000, 3000, 6000, 11000], all = [], timers = []; let failed = 0;
+      const end = info => { timers.forEach(clearTimeout); all.forEach(c => c.abort()); done(info); };
+      times.forEach(t => timers.push(setTimeout(async () => {
+        const c = new AbortController(); all.push(c); const r = await ask('info', undefined, 20000 - t, c);
+        if (r.ok && r.j.services && r.j.services.length) end(r.j); else if (++failed >= 3 && failed === all.length || failed === times.length) end(null); /* the server is off: say so soon */
+      }, t)));
+    });
   }
 
   /* ---------- start ---------- */
